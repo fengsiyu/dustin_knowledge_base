@@ -53,7 +53,7 @@
   </header>
 
   <main id="main">
-    <section class="hero">
+    <section class="hero" data-lathe-hero>
       <div class="shell">
         <div class="hero-grid">
           <div class="hero-copy">
@@ -71,8 +71,11 @@
             </div>
           </div>
 
-          <div class="hero-visual" aria-hidden="true">
-            <svg class="hero-svg" viewBox="0 0 620 520" fill="none">
+          <div class="hero-visual" data-lathe-visual data-assets="assets/hero/lathe/" aria-label="无人机三维蓝图交互区域">
+            <div class="lathe-stage" aria-hidden="true">
+              <span class="lathe-loader" data-lathe-loading>LOADING AIRFRAME / WEBGL</span>
+            </div>
+            <svg class="hero-svg" data-lathe-fallback viewBox="0 0 620 520" fill="none">
               <g stroke="var(--line)" stroke-width="1">
                 <path d="M40 360h540M40 300h540M40 240h540M90 410V170M170 410V170M250 410V170M330 410V170M410 410V170M490 410V170" opacity=".52"/>
                 <circle cx="330" cy="220" r="174" stroke-dasharray="3 6"/>
@@ -118,6 +121,17 @@
                 <path d="M80 80h34M80 80v34M540 80h-34M540 80v34"/>
               </g>
             </svg>
+
+            <span class="lathe-hint" data-lathe-hint aria-hidden="true">HOVER · REVEAL / CLICK · FLY</span>
+            <div class="lathe-flight-hud" aria-hidden="true">
+              <span>AIRFRAME / UAV-01<br>BLUEPRINT · LIVE WEBGL</span>
+              <span class="lathe-hud-right">MK.02 / 2026<br>DET · TRACK · DEPLOY</span>
+              <span class="lathe-hud-bottom">RK3588 / ASCEND 310P / 310B / JETSON<br>ROS2 · MAVROS2 · PX4 · μXRCE-DDS</span>
+              <span class="lathe-hud-bottom lathe-hud-right" data-lathe-flight-help>MOVE TO FLY · DRAG TO YAW · ESC TO LAND</span>
+            </div>
+            <button class="lathe-exit" type="button" data-lathe-exit aria-hidden="true" tabindex="-1">
+              <span>LAND / EXIT</span><kbd>ESC</kbd>
+            </button>
 
             <aside class="status-card">
               <div class="status-card-head"><span>KNOWLEDGE SNAPSHOT</span><span>V.02</span></div>
@@ -334,5 +348,6 @@
   <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
   <script src="assets/js/index-data.js" defer></script>
   <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/lathe.bundle.js" defer></script>
 </body>
 </html>

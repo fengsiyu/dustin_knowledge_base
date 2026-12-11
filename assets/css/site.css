@@ -416,6 +416,323 @@ html[data-theme="light"] .theme-moon {
   display: flex;
   align-items: center;
   justify-content: center;
+  isolation: isolate;
+  border: 1px solid transparent;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.hero-visual.lathe-ready:focus-visible {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.lathe-stage,
+.lathe-drone-canvas,
+.lathe-blueprint-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lathe-stage {
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.lathe-drone-canvas {
+  z-index: 1;
+}
+
+.lathe-blueprint-canvas {
+  z-index: 2;
+}
+
+.lathe-loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.61rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s ease;
+}
+
+.lathe-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-visual.lathe-ready .lathe-stage {
+  opacity: 1;
+}
+
+.hero-visual.lathe-ready .hero-svg {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.hero-visual.lathe-unavailable .lathe-stage {
+  display: none;
+}
+
+html.ink-snapshot .hero-visual .hero-svg {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+html.ink-snapshot .hero-visual .lathe-stage {
+  display: none !important;
+}
+
+.lathe-hint {
+  position: absolute;
+  left: 20px;
+  bottom: 17px;
+  z-index: 4;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.11em;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.hero-visual.lathe-ready .lathe-hint {
+  opacity: 0.72;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .hero-visual.lathe-ready .lathe-hint {
+    display: block;
+  }
+
+  .lathe-flight-hud {
+    grid-template-columns: 1fr;
+  }
+
+  .lathe-hud-bottom:not(.lathe-hud-right),
+  .lathe-flight-hud .lathe-hud-right:not(.lathe-hud-bottom) {
+    display: none;
+  }
+
+  .lathe-flight-hud .lathe-hud-bottom.lathe-hud-right {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+.lathe-exit {
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid rgba(232, 179, 94, 0.55);
+  border-radius: 2px;
+  color: var(--ink);
+  background: rgba(13, 16, 15, 0.94);
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s, background 0.2s ease;
+}
+
+.lathe-exit kbd {
+  padding: 2px 5px;
+  border: 1px solid rgba(241, 238, 229, 0.35);
+  border-radius: 2px;
+  font: inherit;
+  font-size: 0.56rem;
+}
+
+.lathe-exit:hover {
+  background: rgba(232, 179, 94, 0.18);
+}
+
+.hero-visual.is-flying {
+  --ink: #f1eee5;
+  --muted: #9aa39b;
+  --faint: #6e776f;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  background-color: #08100e;
+  background-image:
+    linear-gradient(rgba(119, 204, 215, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 179, 94, 0.105) 1px, transparent 1px);
+  background-size: 34px 34px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.hero-visual.is-landing {
+  cursor: default;
+}
+
+.hero-visual.is-retracting {
+  --lathe-retract-x: 0px;
+  --lathe-retract-y: 0px;
+  --lathe-retract-scale: 1;
+  transform: translate3d(var(--lathe-retract-x), var(--lathe-retract-y), 0) scale(var(--lathe-retract-scale));
+  transform-origin: 50% 50%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 2.27s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.9s ease 1.37s;
+}
+
+.hero-visual.is-flying.is-dragging {
+  cursor: grabbing;
+}
+
+.hero-visual.is-flying .lathe-exit {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.hero-visual.is-flying .status-card,
+.hero-visual.is-flying .lathe-hint {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.lathe-flight-hud {
+  position: absolute;
+  inset: 32px 42px 28px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  line-height: 1.7;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease 0.65s;
+}
+
+.hero-visual.is-flying .lathe-flight-hud {
+  opacity: 1;
+}
+
+.hero-visual.is-flying.is-landing .lathe-exit {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+
+.hero-visual.is-flying.is-landing .lathe-flight-hud {
+  opacity: 0.42;
+  transition-delay: 0s;
+}
+
+.hero-visual.is-flying.is-retracting .lathe-exit {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+
+.hero-visual.is-flying.is-retracting .lathe-flight-hud {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.lathe-hud-right {
+  text-align: right;
+}
+
+.lathe-flight-hud > .lathe-hud-right:not(.lathe-hud-bottom) {
+  padding-top: 56px;
+}
+
+.lathe-hud-bottom {
+  grid-row: 3;
+  align-self: end;
+  color: var(--faint);
+}
+
+.hero.is-flying .hero-grid {
+  z-index: 1200;
+}
+
+.hero.is-flying .hero-copy {
+  position: relative;
+  z-index: 1301;
+  pointer-events: none;
+  opacity: 0.62;
+  color: #f1eee5;
+  transform: perspective(1100px) rotateX(-4deg);
+  transform-origin: 50% 80%;
+}
+
+.hero.is-flying .eyebrow,
+.hero.is-flying .hero-lead,
+.hero.is-flying .hero-actions {
+  opacity: 0;
+}
+
+.hero.is-flying .hero h1 {
+  text-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+.hero.is-returning .hero-copy {
+  opacity: 1;
+  color: var(--ink);
+  transform: none;
+  transition: opacity 2.27s cubic-bezier(0.65, 0, 0.35, 1), transform 2.27s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.hero.is-returning .eyebrow,
+.hero.is-returning .hero-lead,
+.hero.is-returning .hero-actions {
+  opacity: 1;
+  transition: opacity 1.15s ease 0.7s;
+}
+
+.wind-ch {
+  display: inline-block;
+  transform-origin: 50% 85%;
+}
+
+.hero.is-flying .wind-ch {
+  will-change: transform;
+}
+
+body.lathe-flight-open {
+  overflow: hidden;
 }
 
 .hero-visual::before {
@@ -438,6 +755,7 @@ html[data-theme="light"] .theme-moon {
   position: absolute;
   right: -4px;
   bottom: 2px;
+  z-index: 5;
   width: min(285px, 78%);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -2080,6 +2398,10 @@ html[data-theme="light"] .theme-moon {
     min-height: 300px;
   }
 
+  .hero-visual.lathe-ready .status-card {
+    display: none;
+  }
+
   .status-card {
     width: min(260px, 88%);
   }
@@ -2221,7 +2543,29 @@ html.ink-snapshot .ink-canvas {
   display: none !important;
 }
 
+@media (max-width: 920px) {
+  .lathe-exit {
+    top: 18px;
+    right: 18px;
+  }
+
+  .hero.is-flying .hero-copy {
+    opacity: 0.48;
+  }
+
+  .lathe-flight-hud {
+    inset: 22px 22px 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-visual.lathe-ready {
+    cursor: default;
+  }
+
+  .hero-visual.lathe-ready .lathe-hint {
+    display: none;
+  }
   html {
     scroll-behavior: auto;
   }

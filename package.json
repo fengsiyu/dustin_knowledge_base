@@ -1,10 +1,12 @@
 {
   "name": "aerial-perception-notes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "面向无人机视觉感知与边缘 AI 部署的静态知识库",
   "scripts": {
-    "build:ink": "esbuild assets/js/ink/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/ink.bundle.js"
+    "build:ink": "esbuild assets/js/ink/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/ink.bundle.js",
+    "build:hero": "esbuild assets/js/hero/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/lathe.bundle.js",
+    "build:assets": "npm run build:ink && npm run build:hero"
   },
   "keywords": [],
   "author": "fengsiyu",
@@ -12,7 +14,8 @@
   "type": "module",
   "dependencies": {
     "gsap": "^3.15.1",
-    "html2canvas": "^1.4.1"
+    "html2canvas": "^1.4.1",
+    "three": "^0.181.2"
   },
   "devDependencies": {
     "esbuild": "^0.25.12"

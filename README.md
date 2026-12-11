@@ -12,8 +12,9 @@
 
 ## 特点
 
-- 纯 HTML / CSS / JavaScript，无构建依赖
+- 纯 HTML / CSS / JavaScript，静态部署无需运行时构建
 - WebGL2 Digital Glitch 深色 / 亮色切换，支持主题持久化与 CSS 降级
+- 首页 Lathe 蓝图无人机：逐笔绘图、悬停显露、全屏起飞、鼠标跟随与旋翼光带
 - 站内搜索、分类筛选、文章目录、代码复制
 - 响应式布局，支持桌面与移动端
 - 自带 GitHub Pages 自动部署工作流
@@ -47,6 +48,24 @@ npm run build:ink
 ```
 
 `assets/js/ink.bundle.js` 会提交到仓库，因此 GitHub Pages 运行时不需要 Node.js 或构建步骤。
+
+## 首页无人机特效
+
+首页右侧使用从 [Lathe Blueprint](https://experiments.thisiswhitespace.com/lathe-blueprint) 实验移植的 Three.js 交互：
+
+- 读取 `drone.json` 逐笔绘制无人机蓝图
+- 悬停时通过方格遮罩显露真实 GLB 模型与材质细节
+- 点击进入全屏，旋翼起飞并跟随鼠标；左右拖拽可改变偏航
+- 旋翼高速时切换桨叶虚化、圆盘纹理与局部气流光带
+- 移动端自动重排，`prefers-reduced-motion` 与无 WebGL2 环境回退到静态蓝图
+
+源码位于 `assets/js/hero/`，模型与蓝图数据位于 `assets/hero/lathe/`。修改后重新构建：
+
+```bash
+npm run build:hero
+```
+
+也可以运行 `npm run build:assets`，同时重建主题切换与首页无人机两个浏览器包。
 
 ## 部署到 GitHub Pages
 
@@ -95,9 +114,12 @@ git push -u origin main
 │   ├── js/site.js
 │   ├── js/index-data.js        # 站内搜索索引
 │   ├── js/ink.bundle.js        # 已构建的 Glitch 动画包
+│   ├── js/lathe.bundle.js      # 已构建的首页无人机动画包
 │   ├── js/ink/                 # WebGL2 / 截图 / 过渡源码
+│   ├── js/hero/                # 蓝图、GLB 与飞行交互源码
+│   ├── hero/lathe/             # 无人机 GLB、蓝图数据与 SDF 纹理
 │   └── images/mark.svg
-├── package.json                # gsap、html2canvas、esbuild
+├── package.json                # three、gsap、html2canvas、esbuild
 ├── package-lock.json
 ├── .github/workflows/pages.yml
 └── 404.html
