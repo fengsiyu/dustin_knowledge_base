@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROS2 × PX4：MAVROS2 与 uXRCE-DDS 怎么选 / AERIAL PERCEPTION</title>
+  <meta name="description" content="ROS2 与 PX4 通信架构笔记：MAVROS2、MAVLink、uXRCE-DDS、micro-XRCE-DDS Agent、坐标系、QoS 与 Offboard 安全。">
+  <meta name="theme-color" content="#0d100f">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/mark.svg">
+  <script>document.documentElement.classList.add('js');(()=>{try{const s=localStorage.getItem('aerial-notes-theme');if(s)document.documentElement.dataset.theme=s;}catch(_){}})();</script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-root="..">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html" aria-current="page">飞控通信</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+
+  <main id="main">
+    <section class="article-hero"><div class="shell">
+      <nav class="breadcrumbs" aria-label="面包屑"><a href="../index.html">首页</a><span>/</span><a href="../topics/flight-control.html">飞控通信</a><span>/</span><span>ROS2 × PX4</span></nav>
+      <p class="eyebrow">ROBOTICS SYSTEM / ROS2 + PX4</p>
+      <h1>ROS2 × PX4：<br>MAVROS2 与 uXRCE-DDS 怎么选</h1>
+      <p class="article-lead">感知程序在伴飞机上运行，飞控在另一颗 MCU 上运行，中间需要一条可靠、可观测、时间语义明确的通信链路。选择 MAVROS2 还是 μXRCE-DDS，取决于你需要的是通用 MAVLink 生态，还是更原生的 PX4 消息接口。</p>
+      <div class="article-meta"><span>2026.12.02</span><span>8 MIN READ</span><span>ROS2</span><span>PX4</span><span>uXRCE-DDS</span></div>
+    </div></section>
+
+    <section class="article-wrap"><div class="shell article-layout">
+      <article class="article-body">
+        <details class="mobile-toc"><summary>本文目录 / CONTENTS</summary><ol><li><a href="#two-paths">两条通信路径</a></li><li><a href="#choose">如何选择</a></li><li><a href="#xrce">uXRCE-DDS 链路</a></li><li><a href="#frames">坐标系与时间</a></li><li><a href="#qos">QoS 与 Offboard</a></li><li><a href="#pitfalls">常见问题</a></li></ol></details>
+
+        <p>PX4 原生使用 uORB 管理内部话题；ROS2 使用 DDS 作为中间件。MAVROS 与 μXRCE-DDS 都在解决“PX4 世界与 ROS2 世界如何交换数据”的问题，但走的是两套不同协议与语义层。</p>
+
+        <h2 id="two-paths">两条通信路径</h2>
+        <div class="code-block"><div class="code-head"><span>ARCHITECTURE / 两种典型方案</span><button class="copy-code" type="button">复制</button></div><pre><code>方案 A：MAVROS2
+PX4 ── MAVLink ── Companion / MAVROS2 ── ROS2 DDS ── Perception
+主题：/mavros/state, /mavros/local_position/odom, ...
+
+方案 B：μXRCE-DDS
+PX4 uXRCE-DDS Client ── DDS ── micro-XRCE-DDS Agent ── ROS2
+主题：/fmu/out/vehicle_odometry, /fmu/in/trajectory_setpoint, ...
+消息：px4_msgs</code></pre>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>维度</th><th>MAVROS2</th><th>μXRCE-DDS</th></tr></thead>
+          <tbody>
+            <tr><td>协议</td><td>MAVLink → ROS2</td><td>uORB 消息 → DDS → ROS2</td></tr>
+            <tr><td>优势</td><td>生态成熟、地面站兼容、MAVLink 工具丰富</td><td>低开销、PX4 原生话题、链路更直接</td></tr>
+            <tr><td>消息</td><td>MAVROS 定义的 ROS 消息</td><td><code>px4_msgs</code> 与 PX4 版本耦合更紧</td></tr>
+            <tr><td>适用</td><td>Offboard、任务控制、需要 MAVLink 系统</td><td>高频状态订阅、感知与 PX4 紧耦合</td></tr>
+          </tbody>
+        </table>
+        <p>实际系统也可以同时保留两条路径：μXRCE-DDS 负责高频感知/状态，MAVLink 保留给地面站、遥控链路或调试工具。但两条链路不能对同一控制量同时下发，必须定义唯一控制源。</p>
+
+        <h2 id="choose">如何选择</h2>
+        <p>如果你的主要需求是“用 ROS2 节点做 Offboard 控制和任务管理”，MAVROS2 的资料、示例和工具更完整。如果你希望直接使用 PX4 原生话题、降低协议转换开销，或需要更细粒度的飞控状态，μXRCE-DDS 更自然。</p>
+        <div class="callout" data-label="关键约束"><p>μXRCE-DDS 的 <code>px4_msgs</code> 与 PX4 固件版本需要匹配。升级 PX4 后重新编译消息包，不要直接复用旧工作空间。</p></div>
+
+        <h2 id="xrce">uXRCE-DDS 链路</h2>
+        <p>典型链路由 PX4 内部的 uXRCE-DDS Client、伴飞机上的 Agent 和 ROS2 应用组成。Agent 负责在串口或 UDP 上与 Client 建立会话，再把消息映射成 ROS2 DDS topic。</p>
+        <div class="code-block"><div class="code-head"><span>SHELL / BASIC CHECKS</span><button class="copy-code" type="button">复制</button></div><pre><code># 伴飞机：启动 Agent（UDP 示例）
+MicroXRCEAgent udp4 -p 8888
+
+# PX4 侧需要配置 uXRCE-DDS 的串口 / 网络参数
+# 具体参数名与默认值以所用 PX4 版本为准
+
+# ROS2 侧
+source /opt/ros/humble/setup.bash
+source ~/px4_ros_ws/install/setup.bash
+ros2 topic list | grep fmu
+ros2 topic echo /fmu/out/vehicle_odometry px4_msgs/msg/VehicleOdometry</code></pre></div>
+        <p>初始化顺序很重要：先确认 Agent 运行，再确认 PX4 Client 已连接，最后检查 ROS2 topic 是否出现。如果只 test Agent，很容易把问题误判为“消息定义错误”。</p>
+
+        <h3>MAVROS2 快速链路</h3>
+        <div class="code-block"><div class="code-head"><span>SHELL / MAVROS2</span><button class="copy-code" type="button">复制</button></div><pre><code>source /opt/ros/humble/setup.bash
+ros2 launch mavros px4.launch \
+  fcu_url:=udp://:14540@127.0.0.1:14557
+
+# 部分安装包提供 px4.launch.py，按实际 launch 文件名调整
+ros2 topic echo /mavros/state
+ros2 topic echo /mavros/local_position/odom</code></pre></div>
+        <p>连接方式要区分 SITL、真实飞控串口和网络链路。仿真环境里的 UDP 端口与真机 TELEM 串口的波特率、设备名和权限完全不同。</p>
+
+        <h2 id="frames">坐标系与时间</h2>
+        <p>PX4 常用 NED（北东地）与 FRD（前右下）机体坐标系；ROS / REP-103 常用 ENU（东北天）与 FLU（前左上）。MAVROS 提供了一些坐标转换，但不同 topic 的 frame_id 和语义仍需逐一确认。</p>
+        <table class="data-table">
+          <thead><tr><th>对象</th><th>典型约定</th><th>易错点</th></tr></thead>
+          <tbody>
+            <tr><td>PX4 局部位姿</td><td>NED</td><td>z 向下为正</td></tr>
+            <tr><td>ROS 局部位姿</td><td>ENU</td><td>z 向上为正</td></tr>
+            <tr><td>机体轴</td><td>PX4 FRD / ROS FLU</td><td>y、z 方向同时变化</td></tr>
+            <tr><td>方位角</td><td>NED yaw 顺时针 / ENU yaw 逆时针</td><td>角度符号与 wrap-around</td></tr>
+          </tbody>
+        </table>
+        <p>时间戳也不能直接混用：PX4 常使用微秒级 boot time，ROS2 期待消息中明确的时钟语义。跨系统对齐要依赖时间同步机制或统一转换，而不是简单把两个数字相减。</p>
+
+        <h2 id="qos">QoS 与 Offboard</h2>
+        <p>ROS2 的 QoS 不匹配是“topic 存在但收不到消息”的常见原因。高频传感器数据通常使用 BEST_EFFORT，关键控制指令是否可靠要结合丢失代价、实时性与飞控侧超时策略决定。</p>
+        <div class="code-block"><div class="code-head"><span>PYTHON / QoS 示例</span><button class="copy-code" type="button">复制</button></div><pre><code>from rclpy.qos import (
+    QoSProfile, ReliabilityPolicy, HistoryPolicy, DurabilityPolicy
+)
+
+sensor_qos = QoSProfile(
+    depth=10,
+    history=HistoryPolicy.KEEP_LAST,
+    reliability=ReliabilityPolicy.BEST_EFFORT,
+    durability=DurabilityPolicy.VOLATILE,
+)</code></pre></div>
+        <p>Offboard 控制必须满足飞控的状态机要求：持续发送 setpoint / heartbeat、在进入 Offboard 前建立控制流、定义链路丢失后的 fallback。不要在一条命令里同时完成“解锁、切模式、开始控制”，应分步验证。</p>
+        <ul>
+          <li>控制频率与超时时间要大于链路抖动，但不要用过低频率掩盖问题。</li>
+          <li>起飞前检查 EKF、估计器状态、电池、GPS / 光流、遥控链路和失效保护。</li>
+          <li>先 SITL，再接真机；先悬停，再做轨迹；先低速，再扩展包线。</li>
+          <li>记录飞控日志、ROS2 bag 和关键话题时间戳，便于复盘。</li>
+        </ul>
+
+        <h2 id="pitfalls">常见问题</h2>
+        <ol>
+          <li><strong>topic 有名字但无数据：</strong>检查 QoS、消息类型、命名空间和 PX4 是否真实发布。</li>
+          <li><strong>位姿方向反了：</strong>检查 NED / ENU、FRD / FLU 与 yaw 符号，而不是先改控制器参数。</li>
+          <li><strong>能看状态但不能 Offboard：</strong>检查 heartbeat、setpoint 流、模式切换、解锁条件和失效保护。</li>
+          <li><strong>消息字段对不上：</strong>检查 PX4 固件、<code>px4_msgs</code> 和 ROS2 发行版的版本组合。</li>
+          <li><strong>仿真能跑真机不稳：</strong>检查串口带宽、网络抖动、时间同步、供电和 CPU 负载。</li>
+        </ol>
+
+        <div class="article-footer"><p><strong>一句话总结：</strong>通信方案只是入口，真正决定可靠性的，是坐标系、时间、QoS、控制源唯一性和失效保护。</p><div><span class="tag">ROS2</span><span class="tag">PX4</span><span class="tag">MAVROS2</span><span class="tag">uXRCE-DDS</span></div></div>
+        <nav class="article-nav" aria-label="文章导航"><a href="pointcloud-3d.html"><small>← PREVIOUS / 3D</small><strong>点云三维目标识别</strong></a><a href="index.html"><small>BACK / INDEX</small><strong>返回知识库 →</strong></a></nav>
+      </article>
+      <aside class="toc" aria-label="本文目录"><p>CONTENTS</p><ol><li><a href="#two-paths">两条通信路径</a></li><li><a href="#choose">如何选择</a></li><li><a href="#xrce">uXRCE-DDS 链路</a></li><li><a href="#frames">坐标系与时间</a></li><li><a href="#qos">QoS 与 Offboard</a></li><li><a href="#pitfalls">常见问题</a></li></ol></aside>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">EXPLORE</p><ul><li><a href="../index.html">首页</a></li><li><a href="index.html">知识库</a></li><li><a href="../map/index.html">技术地图</a></li><li><a href="../about/index.html">关于</a></li></ul></section><section><p class="footer-label">CONNECT</p><ul><li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li><li><button type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
+  <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+  <script src="../assets/js/index-data.js" defer></script><script src="../assets/js/site.js" defer></script>
+</body>
+</html>

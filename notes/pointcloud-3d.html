@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>点云三维目标识别：从体素到 BEV / AERIAL PERCEPTION</title>
+  <meta name="description" content="点云 3D 目标检测笔记：PointPillars、CenterPoint、体素化、BEV、3D 框回归、坐标系与边缘部署。">
+  <meta name="theme-color" content="#0d100f">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/mark.svg">
+  <script>document.documentElement.classList.add('js');(()=>{try{const s=localStorage.getItem('aerial-notes-theme');if(s)document.documentElement.dataset.theme=s;}catch(_){}})();</script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-root="..">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html" aria-current="page">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html">飞控通信</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+
+  <main id="main">
+    <section class="article-hero"><div class="shell">
+      <nav class="breadcrumbs" aria-label="面包屑"><a href="../index.html">首页</a><span>/</span><a href="../topics/detection.html">目标检测</a><span>/</span><span>3D Point Cloud</span></nav>
+      <p class="eyebrow">3D PERCEPTION / POINT CLOUD</p>
+      <h1>点云三维目标识别：<br>从体素到 BEV</h1>
+      <p class="article-lead">点云提供深度、几何与空间占据信息，但原始数据稀疏、无序且尺度变化剧烈。现代 3D 检测器大多先构造体素或 Pillar，再投影到 BEV 上完成特征提取与框回归。</p>
+      <div class="article-meta"><span>2026.12.04</span><span>9 MIN READ</span><span>PointPillars</span><span>CenterPoint</span><span>BEV</span></div>
+    </div></section>
+
+    <section class="article-wrap"><div class="shell article-layout">
+      <article class="article-body">
+        <details class="mobile-toc"><summary>本文目录 / CONTENTS</summary><ol><li><a href="#represent">点云表示</a></li><li><a href="#pillars">PointPillars</a></li><li><a href="#centerpoint">CenterPoint</a></li><li><a href="#frames">坐标系与标定</a></li><li><a href="#deploy">边缘部署</a></li><li><a href="#checklist">上线检查</a></li></ol></details>
+
+        <p>与图像不同，点云没有固定的像素网格。相同场景会因雷达线束、扫描角度、距离与运动产生完全不同的点数分布。因此 3D 检测系统的关键不只是网络结构，还包括点云组织方式、数据增广和标定质量。</p>
+
+        <h2 id="represent">点云表示</h2>
+        <p>常用输入形如 <code>N × (x, y, z, intensity, ...)</code>，是可变长度集合。为了交给卷积网络，通常先转换到规则网格：</p>
+        <table class="data-table">
+          <thead><tr><th>表示</th><th>特点</th><th>代价</th></tr></thead>
+          <tbody>
+            <tr><td>原始点</td><td>保留完整几何，适合 PointNet 类结构</td><td>点级运算并行困难，工程实现复杂</td></tr>
+            <tr><td>体素 Voxel</td><td>规则网格，便于 3D / sparse convolution</td><td>内存随分辨率立方增长，稀疏卷积依赖实现</td></tr>
+            <tr><td>Pillar</td><td>只在 BEV 网格聚合高度方向，适合实时部署</td><td>高度方向信息被压缩</td></tr>
+            <tr><td>BEV 特征图</td><td>检测头与图像 2D 网络相似，便于多模态融合</td><td>构建过程可能损失细粒度结构</td></tr>
+          </tbody>
+        </table>
+        <p>BEV 并不等于“把点云画成鸟瞰图”。它是一套从三维空间到二维规则特征图的映射，必须定义清晰的点云范围、网格大小、高度范围和通道定义。</p>
+
+        <h2 id="pillars">PointPillars</h2>
+        <div class="code-block"><div class="code-head"><span>TEXT / PIPELINE</span><button class="copy-code" type="button">复制</button></div><pre><code>raw points
+   ↓ split by BEV grid
+pillars [P, M, D]        # P: pillars, M: max points, D: features
+   ↓ PointNet-like encoder
+pillar features [P, C]
+   ↓ scatter to BEV
+BEV feature map [C, H, W]
+   ↓ 2D backbone / neck
+detection head
+   ↓ anchor decode + NMS
+3D boxes: x, y, z, w, l, h, yaw</code></pre></div>
+        <p>PointPillars 以“柱体”为单位聚合点特征，天然适合将稀疏点云转成规则伪图像。它对实时部署较友好，但受限于高度方向被压缩，远距离、小目标和重叠目标的精度需要重点验证。</p>
+        <ul>
+          <li>每个 pillar 最多保留多少个点是固定预算，超限需要采样，不足需要 padding。</li>
+          <li>特征通常包含相对 pillar 中心的坐标、反射强度与高度信息，定义要与训练代码一致。</li>
+          <li>anchor 的尺寸、朝向与匹配规则决定正负样本，迁移数据集时必须重设或重新聚类。</li>
+          <li>NMS 在 BEV 或 3D 上执行。旋转框 IoU 的近似方式会影响重叠目标保留。</li>
+        </ul>
+
+        <h2 id="centerpoint">CenterPoint</h2>
+        <p>CenterPoint 将检测转成中心点热力图预测：先在 BEV 上定位目标中心，再回归尺寸、中心高度、朝向与速度。相比密集 anchor，它减少了大量候选框，结构也更简洁。</p>
+        <div class="code-block"><div class="code-head"><span>OUTPUT / 典型检测头</span><button class="copy-code" type="button">复制</button></div><pre><code>heatmap      [C, H, W]      类别中心概率
+center_offset[2, H, W]      亚像素中心偏移
+height       [1, H, W]      中心高度
+size         [3, H, W]      w / l / h
+rotation     [2, H, W]      sin / cos
+velocity     [2, H, W]      optional</code></pre></div>
+        <p>CenterPoint 的推理后处理需要做局部极大值筛选、阈值过滤、top-k 限制和框解码。部署时要确认模型是否包含 NMS 类操作，还是完全由应用层完成。</p>
+
+        <h2 id="frames">坐标系与标定</h2>
+        <p>3D 检测的框不仅包含位置，还包含朝向。一个框在雷达坐标系里正确，不代表在相机、机体和世界坐标系里仍然正确。</p>
+        <ul>
+          <li>明确点云、相机、IMU、机体与世界坐标系定义，以及它们之间的变换方向。</li>
+          <li>检查旋转顺序、单位、外参时间同步与手性；不要只验证平移。</li>
+          <li>确认框参数是中心点还是角点，尺寸顺序是 <code>w/l/h</code> 还是 <code>l/w/h</code>，yaw 绕哪个轴。</li>
+          <li>相机投影与点云融合时，时间戳偏差会直接表现为边缘错位与深度不准。</li>
+        </ul>
+        <div class="callout cool" data-label="先做几何回归测试"><p>用一个人工已知位置和尺寸的标定物，从原始点云一路验证到最终 3D 框。任何一个坐标变换的符号错误，都会在可视化中表现为“整体还不错，但总有偏差”。</p></div>
+
+        <h2 id="deploy">边缘部署</h2>
+        <p>3D 检测的计算瓶颈常出现在体素化、稀疏卷积和显存占用，而不是最终检测头。边缘设备部署时应把整条链路拆开测量。</p>
+        <ul>
+          <li><strong>输入预算：</strong>限制最大点数、点云范围和 max points per voxel，避免极端场景内存突增。</li>
+          <li><strong>体素化：</strong>优先向量化或 C++ 实现，避免 Python 逐点循环；记录有多少点因网格范围被丢弃。</li>
+          <li><strong>稀疏卷积：</strong>检查目标推理框架是否支持；不支持时可能需要换结构或增加量化难度。</li>
+          <li><strong>动态点云：</strong>把可变点数转换为固定张量，并明确定义采样策略与随机性。</li>
+          <li><strong>量化：</strong>BEV 特征和中心热力图对量化较敏感，必须做整链路精度对比。</li>
+          <li><strong>多帧融合：</strong>确认内存与时间预算，避免为了补偿稀疏性引入不可控延迟。</li>
+        </ul>
+
+        <h2 id="checklist">上线检查</h2>
+        <ul class="check-list">
+          <li>点云范围、体素尺寸、最大点数与训练配置完全一致。</li>
+          <li>框定义、尺寸顺序、yaw 约定和坐标系变换已验证。</li>
+          <li>测试集覆盖不同距离、角度、遮挡与稀疏程度。</li>
+          <li>BEV / 3D 指标与可视化同时检查，不只看单一 mAP。</li>
+          <li>体素化、推理、后处理耗时已分别测量。</li>
+          <li>边缘设备的量化误差和内存峰值满足预算。</li>
+          <li>时间同步与标定异常有监控，而不是静默输出错误 3D 框。</li>
+        </ul>
+
+        <div class="article-footer"><p><strong>一句话总结：</strong>点云 3D 检测的难点，一半在“如何把无序点变成可计算表示”，另一半在“如何证明输出坐标在真实世界里是对的”。</p><div><span class="tag">PointPillars</span><span class="tag">CenterPoint</span><span class="tag">BEV</span><span class="tag">3D Detection</span></div></div>
+        <nav class="article-nav" aria-label="文章导航"><a href="mot-tracking.html"><small>← PREVIOUS / TRACKING</small><strong>多目标跟踪部署</strong></a><a href="ros2-px4.html"><small>NEXT / ROS2</small><strong>ROS2 × PX4 通信架构 →</strong></a></nav>
+      </article>
+      <aside class="toc" aria-label="本文目录"><p>CONTENTS</p><ol><li><a href="#represent">点云表示</a></li><li><a href="#pillars">PointPillars</a></li><li><a href="#centerpoint">CenterPoint</a></li><li><a href="#frames">坐标系与标定</a></li><li><a href="#deploy">边缘部署</a></li><li><a href="#checklist">上线检查</a></li></ol></aside>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">EXPLORE</p><ul><li><a href="../index.html">首页</a></li><li><a href="index.html">知识库</a></li><li><a href="../map/index.html">技术地图</a></li><li><a href="../about/index.html">关于</a></li></ul></section><section><p class="footer-label">CONNECT</p><ul><li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li><li><button type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
+  <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+  <script src="../assets/js/index-data.js" defer></script><script src="../assets/js/site.js" defer></script>
+</body>
+</html>

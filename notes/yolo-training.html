@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOLO 训练：从数据集到可部署模型 / AERIAL PERCEPTION</title>
+  <meta name="description" content="面向无人机视觉的 YOLO 训练流程：数据划分、标注策略、训练配置、指标分析和边缘部署约束。">
+  <meta name="theme-color" content="#0d100f">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/mark.svg">
+  <script>document.documentElement.classList.add('js');(()=>{try{const s=localStorage.getItem('aerial-notes-theme');if(s)document.documentElement.dataset.theme=s;}catch(_){}})();</script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-root="..">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html" aria-current="page">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html">飞控通信</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+
+  <main id="main">
+    <section class="article-hero"><div class="shell">
+      <nav class="breadcrumbs" aria-label="面包屑"><a href="../index.html">首页</a><span>/</span><a href="../topics/detection.html">目标检测</a><span>/</span><span>YOLO Training</span></nav>
+      <p class="eyebrow">MODEL TRAINING / YOLO</p>
+      <h1>YOLO 训练：<br>从数据集到可部署模型</h1>
+      <p class="article-lead">训练目标不是把验证集 mAP 推到最高，而是得到一个在真实无人机视角、真实光照和真实硬件预算下仍然稳定的模型。数据划分、评价口径与部署约束，应该从第一天就共同设计。</p>
+      <div class="article-meta"><span>2026.12.08</span><span>8 MIN READ</span><span>YOLO</span><span>DATASET</span><span>TRAINING</span></div>
+    </div></section>
+
+    <section class="article-wrap"><div class="shell article-layout">
+      <article class="article-body">
+        <details class="mobile-toc"><summary>本文目录 / CONTENTS</summary><ol><li><a href="#objective">先定义可部署目标</a></li><li><a href="#dataset">数据与划分</a></li><li><a href="#config">训练配置</a></li><li><a href="#evaluate">评测与误差分析</a></li><li><a href="#export">导出前的约束</a></li><li><a href="#checklist">训练检查清单</a></li></ol></details>
+
+        <p>无人机图像有其鲜明特点：目标尺度变化大、俯视和小目标多、平台运动造成模糊、光照与背景复杂，而且同一段视频的连续帧高度相关。如果沿用通用的随机切分，很容易得到过于乐观的验证指标。</p>
+
+        <h2 id="objective">先定义可部署目标</h2>
+        <p>在训练前先回答三个问题：目标硬件是什么？输入分辨率与帧率预算是多少？最不能接受的错误是什么？这些问题会直接决定模型尺度和评价指标。</p>
+        <table class="data-table">
+          <thead><tr><th>场景</th><th>更重要的指标</th><th>可能的选择</th></tr></thead>
+          <tbody>
+            <tr><td>远距离小目标巡检</td><td>小目标召回、低误检</td><td>更高输入分辨率、切片推理或专用小目标策略</td></tr>
+            <tr><td>实时跟踪/避障</td><td>尾延迟、连续帧稳定性</td><td>更小模型、轻量后处理、检测与跟踪解耦</td></tr>
+            <tr><td>机载长航时</td><td>功耗、热稳定、内存</td><td>INT8、低功耗 NPU、降低输入尺寸</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="dataset">数据与划分</h2>
+        <p>优先按<strong>采集架次 / 视频序列 / 场景</strong>划分训练、验证和测试集，而不是随机拆帧。同一段视频相邻帧如果同时进入训练和验证，模型会“见过答案”，指标失去意义。</p>
+        <div class="code-block"><div class="code-head"><span>YAML / DRONE DATASET</span><button class="copy-code" type="button">复制</button></div><pre><code>path: /datasets/uav_detection
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: person
+  1: vehicle
+  2: drone
+  3: boat</code></pre></div>
+        <ul>
+          <li>标注框要贴紧真实目标边界，小目标不要为了“好看”扩大边框。</li>
+          <li>保持类别定义稳定；合并或改名必须有版本迁移记录。</li>
+          <li>统计每类目标数量、尺寸分布、每场景占比和负样本比例。</li>
+          <li>训练集要包含难负样本，验证集要包含完整业务时段，测试集只用于最终评估。</li>
+        </ul>
+
+        <div class="callout" data-label="数据泄漏比模型更重要"><p>如果同一目标在同一场景、几乎同一时刻的帧同时出现在训练和验证中，mAP 会异常偏高。先解决数据切分，再讨论结构改进。</p></div>
+
+        <h2 id="config">训练配置</h2>
+        <p>以下以 Ultralytics YOLO 的常见命令为例。模型大小、分辨率和增强策略需要联合选择，不应只追求最大模型。</p>
+        <div class="code-block"><div class="code-head"><span>SHELL / TRAIN</span><button class="copy-code" type="button">复制</button></div><pre><code>yolo detect train \
+  model=yolov8s.pt \
+  data=uav_detection.yaml \
+  imgsz=960 \
+  epochs=150 \
+  batch=16 \
+  workers=8 \
+  patience=30 \
+  project=runs/uav \
+  name=yolov8s_960_v1</code></pre></div>
+        <h3>增强策略</h3>
+        <ul>
+          <li><strong>几何增强：</strong>随机缩放、平移、透视与旋转要符合无人机视角，但不要制造现实中不存在的方向关系。</li>
+          <li><strong>光度增强：</strong>HSV、亮度与对比度变化覆盖逆光、阴影与夜间，但保留类别可辨识性。</li>
+          <li><strong>Mosaic / MixUp：</strong>有助于提升小目标和上下文鲁棒性，但要评估是否让目标尺度分布失真。</li>
+          <li><strong>模糊与压缩：</strong>运动模糊、低码率、雨雾和传感器噪声值得加入，尤其是实时视频输入。</li>
+        </ul>
+        <p>训练日志至少保存配置文件、数据版本、随机种子、GPU 型号、软件环境与指标曲线。这样同一结果才能被复盘，而不是只知道“某次训练效果不错”。</p>
+
+        <h2 id="evaluate">评测与误差分析</h2>
+        <p>总体 mAP 只能说明一部分问题。建议把测试结果按目标尺寸、时间段、场景和距离分层统计，同时配合可视化逐帧检查。</p>
+        <div class="code-block"><div class="code-head"><span>TEXT / 分层评测维度</span><button class="copy-code" type="button">复制</button></div><pre><code>overall:
+  mAP50-95 / precision / recall / F1
+
+by_size:
+  tiny  : area &lt; 16²
+  small : 16² ≤ area &lt; 32²
+  medium: 32² ≤ area &lt; 96²
+  large : area ≥ 96²
+
+by_condition:
+  day / dusk / night / backlight / blur
+
+by_sequence:
+  per-flight recall and false-positive count</code></pre></div>
+        <p>尤其要看<strong>误检发生在哪里</strong>：云层、树冠、道路纹理、建筑物边缘还是水面反光。一个稳定的负样本库，往往比盲目增加同类正样本更有价值。</p>
+
+        <h2 id="export">导出前的约束</h2>
+        <p>训练阶段就要考虑部署：静态输入尺寸、导出算子、后处理位置、阈值方式和标签顺序。否则离线指标很好，板上却无法等价复现。</p>
+        <div class="code-block"><div class="code-head"><span>PYTHON / EXPORT ONNX</span><button class="copy-code" type="button">复制</button></div><pre><code>from ultralytics import YOLO
+
+model = YOLO("runs/uav/yolov8s_960_v1/weights/best.pt")
+model.export(
+    format="onnx",
+    imgsz=960,
+    opset=12,
+    simplify=True,
+    dynamic=False,
+)</code></pre></div>
+        <ul>
+          <li>确认 sigmoid、DFL、NMS 是否保留在 ONNX 中，目标硬件能否支持。</li>
+          <li>固定预处理方式并同步给部署侧：letterbox 参数、颜色顺序、归一化。</li>
+          <li>保存一张确定性测试图及参考输出，作为后续转换的输入回归基线。</li>
+          <li>导出不是终点，量化后还要重新进行完整精度评测。</li>
+        </ul>
+
+        <h2 id="checklist">训练检查清单</h2>
+        <ul class="check-list">
+          <li>数据按序列 / 场景划分，训练、验证、测试无泄漏。</li>
+          <li>目标硬件、输入尺寸和时延预算明确。</li>
+          <li>类别定义、标注规则和版本可追溯。</li>
+          <li>训练日志、环境与权重完整保留。</li>
+          <li>已做尺寸、光照、场景与序列级误差分析。</li>
+          <li>导出格式与目标硬件工具链兼容。</li>
+          <li>ONNX、量化模型、板端模型均有同一组回归样例。</li>
+        </ul>
+
+        <div class="article-footer"><p><strong>下一篇关联：</strong>模型导出之后，分别进入 RK3588 与昇腾部署链路。</p><div><span class="tag">YOLO</span><span class="tag">DATASET</span><span class="tag">EVALUATION</span><span class="tag">ONNX</span></div></div>
+        <nav class="article-nav" aria-label="文章导航"><a href="ascend-yolo-deploy.html"><small>← PREVIOUS / ASCEND</small><strong>昇腾部署链路</strong></a><a href="mot-tracking.html"><small>NEXT / TRACKING</small><strong>检测之后的跟踪部署 →</strong></a></nav>
+      </article>
+      <aside class="toc" aria-label="本文目录"><p>CONTENTS</p><ol><li><a href="#objective">先定义可部署目标</a></li><li><a href="#dataset">数据与划分</a></li><li><a href="#config">训练配置</a></li><li><a href="#evaluate">评测与误差分析</a></li><li><a href="#export">导出前的约束</a></li><li><a href="#checklist">训练检查清单</a></li></ol></aside>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">EXPLORE</p><ul><li><a href="../index.html">首页</a></li><li><a href="index.html">知识库</a></li><li><a href="../map/index.html">技术地图</a></li><li><a href="../about/index.html">关于</a></li></ul></section><section><p class="footer-label">CONNECT</p><ul><li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li><li><button type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
+  <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+  <script src="../assets/js/index-data.js" defer></script><script src="../assets/js/site.js" defer></script>
+</body>
+</html>
