@@ -6,6 +6,13 @@
   var themeKey = "aerial-notes-theme";
   var rootElement = document.documentElement;
 
+  if (document.currentScript && document.currentScript.src) {
+    var inkScript = document.createElement("script");
+    inkScript.src = new URL("ink.bundle.js", document.currentScript.src).href;
+    inkScript.defer = true;
+    document.head.appendChild(inkScript);
+  }
+
   function setTheme(theme, persist) {
     rootElement.dataset.theme = theme;
     var themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -19,13 +26,28 @@
     }
     document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
       button.setAttribute("aria-label", theme === "dark" ? "切换到亮色主题" : "切换到暗色主题");
+      button.setAttribute("aria-pressed", String(theme === "dark"));
     });
   }
 
-  setTheme(rootElement.dataset.theme || "dark", false);
+  var initialTheme = rootElement.dataset.theme || "dark";
+  try {
+    var storedTheme = localStorage.getItem(themeKey);
+    if (storedTheme === "light" || storedTheme === "dark") initialTheme = storedTheme;
+  } catch (error) {
+    // Storage can be unavailable in private browsing contexts.
+  }
+  setTheme(initialTheme, false);
 
   document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
-    button.addEventListener("click", function () {
+    button.setAttribute("data-ink-live", "");
+    button.addEventListener("click", function (event) {
+      if (window.AerialInkTransition) {
+        window.AerialInkTransition.toggle(
+          event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY }
+        );
+        return;
+      }
       setTheme(rootElement.dataset.theme === "dark" ? "light" : "dark", true);
     });
   });

@@ -33,6 +33,10 @@ html[data-theme="dark"] {
   --code-line: #29312b;
   --shadow: 0 26px 70px rgba(0, 0, 0, 0.38);
   --grid: rgba(232, 179, 94, 0.065);
+  --header-bg: rgba(13, 16, 15, 0.94);
+  --surface-glass: rgba(21, 26, 23, 0.92);
+  --accent-hover: #f0c77f;
+  --body-copy: #d8d5cc;
 }
 
 html[data-theme="light"] {
@@ -57,6 +61,10 @@ html[data-theme="light"] {
   --code-line: #303a33;
   --shadow: 0 24px 60px rgba(51, 42, 27, 0.12);
   --grid: rgba(102, 78, 39, 0.08);
+  --header-bg: rgba(243, 239, 230, 0.94);
+  --surface-glass: rgba(251, 248, 241, 0.92);
+  --accent-hover: #ad741d;
+  --body-copy: #343b35;
 }
 
 *,
@@ -83,7 +91,6 @@ body {
   font-size: 15px;
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 body::before {
@@ -97,7 +104,6 @@ body::before {
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 48px 48px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 72%);
 }
 
 main {
@@ -174,11 +180,9 @@ img {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 50;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
-  background: color-mix(in srgb, var(--bg) 87%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  z-index: 1001;
+  border-bottom: 1px solid var(--line);
+  background: var(--header-bg);
 }
 
 .header-inner {
@@ -393,7 +397,7 @@ html[data-theme="light"] .theme-moon {
 }
 
 .button-primary:hover {
-  background: color-mix(in srgb, var(--accent) 86%, white);
+  background: var(--accent-hover);
 }
 
 .button-secondary:hover {
@@ -428,7 +432,6 @@ html[data-theme="light"] .theme-moon {
   position: relative;
   width: min(100%, 590px);
   color: var(--accent);
-  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.2));
 }
 
 .status-card {
@@ -438,10 +441,8 @@ html[data-theme="light"] .theme-moon {
   width: min(285px, 78%);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: var(--surface-glass);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 
 .status-card-head {
@@ -504,7 +505,7 @@ html[data-theme="light"] .theme-moon {
   flex: 0 0 auto;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 17%, transparent);
+  box-shadow: 0 0 0 4px var(--cool-soft);
   animation: pulse 2.2s infinite;
 }
 
@@ -619,8 +620,7 @@ html[data-theme="light"] .theme-moon {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--surface) 95%, var(--card-accent) 5%), var(--surface));
+  background: linear-gradient(145deg, var(--surface), var(--surface-2));
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -631,19 +631,21 @@ html[data-theme="light"] .theme-moon {
   height: 150px;
   top: -66px;
   right: -66px;
-  border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+  border: 1px solid var(--card-accent);
   border-radius: 50%;
+  opacity: 0.35;
   transition: transform 0.4s ease;
 }
 
 .note-card:hover {
-  border-color: color-mix(in srgb, var(--card-accent) 58%, var(--line));
-  box-shadow: 0 16px 38px color-mix(in srgb, var(--card-accent) 9%, transparent);
+  border-color: var(--card-accent);
+  box-shadow: var(--shadow);
   transform: translateY(-4px);
 }
 
 .note-card:hover::after {
   transform: scale(1.18);
+  opacity: 0.58;
 }
 
 .note-card[data-accent="cool"] {
@@ -749,7 +751,7 @@ html[data-theme="light"] .theme-moon {
 
 .matrix-row:hover {
   padding-left: 12px;
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  background: var(--surface);
 }
 
 .matrix-index {
@@ -1148,7 +1150,7 @@ html[data-theme="light"] .theme-moon {
 
 .article-body p,
 .article-body li {
-  color: color-mix(in srgb, var(--ink) 80%, var(--muted));
+  color: var(--body-copy);
   font-size: 0.91rem;
   line-height: 1.9;
 }
@@ -1711,7 +1713,6 @@ html[data-theme="light"] .theme-moon {
 
 .site-dialog::backdrop {
   background: rgba(3, 5, 4, 0.7);
-  backdrop-filter: blur(7px);
 }
 
 .dialog-head {
@@ -2157,6 +2158,67 @@ html[data-theme="light"] .theme-moon {
   .inline-search {
     width: 100%;
   }
+}
+
+/* WebGL2 Digital Glitch overlay. Visibility stays hidden until the first frame is drawn. */
+.ink-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ink-canvas.is-active {
+  visibility: visible;
+}
+
+html.ink-animating .site-header {
+  border-bottom-color: transparent;
+  background: transparent;
+}
+
+html.ink-animating .site-header .brand,
+html.ink-animating .site-header .primary-nav,
+html.ink-animating .site-header .search-trigger,
+html.ink-animating .site-header .nav-toggle {
+  visibility: hidden;
+}
+
+[data-theme-toggle][data-ink-live] {
+  position: relative;
+  z-index: 1001;
+}
+
+/* CSS fallback for no WebGL2, reduced motion and snapshots that are still preparing. */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color var(--theme-fade, 0.45s) ease,
+    border-color var(--theme-fade, 0.45s) ease,
+    color var(--theme-fade, 0.45s) ease,
+    fill var(--theme-fade, 0.45s) ease,
+    stroke var(--theme-fade, 0.45s) ease,
+    box-shadow var(--theme-fade, 0.45s) ease !important;
+}
+
+html.ink-snapshot,
+html.ink-snapshot *,
+html.ink-snapshot *::before,
+html.ink-snapshot *::after {
+  animation: none !important;
+  transition: none !important;
+  caret-color: transparent !important;
+  scroll-behavior: auto !important;
+}
+
+html.ink-snapshot .ink-canvas {
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,7 +13,7 @@
 ## 特点
 
 - 纯 HTML / CSS / JavaScript，无构建依赖
-- 深色 / 亮色主题切换
+- WebGL2 Digital Glitch 深色 / 亮色切换，支持主题持久化与 CSS 降级
 - 站内搜索、分类筛选、文章目录、代码复制
 - 响应式布局，支持桌面与移动端
 - 自带 GitHub Pages 自动部署工作流
@@ -28,6 +28,25 @@ python3 -m http.server 8000
 ```
 
 然后访问 `http://localhost:8000/`。
+
+## 主题切换动画
+
+主题按钮使用从 `ink-theme` 移植的 Digital Glitch WebGL2 过渡：
+
+- 时长 1.20s，Glitch chaos 1.00，Block scale 1.00
+- Tear softness 1.4px，Flicker 1.00，timeScale 1.00
+- 完整文档 `html2canvas` 快照、RGB 分离、扫描线和块状撕裂
+- 无 WebGL2 时使用 0.45s CSS 渐变；`prefers-reduced-motion: reduce` 时即时切换
+- `?gl=0` 可强制预览 CSS 降级路径
+
+动画源码位于 `assets/js/ink/`。修改源码后重新生成静态浏览器包：
+
+```bash
+npm install
+npm run build:ink
+```
+
+`assets/js/ink.bundle.js` 会提交到仓库，因此 GitHub Pages 运行时不需要 Node.js 或构建步骤。
 
 ## 部署到 GitHub Pages
 
@@ -75,7 +94,11 @@ git push -u origin main
 │   ├── css/site.css
 │   ├── js/site.js
 │   ├── js/index-data.js        # 站内搜索索引
+│   ├── js/ink.bundle.js        # 已构建的 Glitch 动画包
+│   ├── js/ink/                 # WebGL2 / 截图 / 过渡源码
 │   └── images/mark.svg
+├── package.json                # gsap、html2canvas、esbuild
+├── package-lock.json
 ├── .github/workflows/pages.yml
 └── 404.html
 ```
@@ -103,3 +126,5 @@ git push -u origin main
 ## 说明
 
 本项目无后端、无数据库、无运行时依赖，适合长期静态托管。文章中的芯片型号、工具链参数和接口细节请在对应版本上复核，尤其是 CANN、PX4 与 `px4_msgs` 的版本匹配。
+
+WebGL2 Digital Glitch 过渡的原始实现来自 [Dxne-Dev/ink-theme](https://github.com/Dxne-Dev/ink-theme)（MIT），本项目保留 Glitch 单模式并适配了现有 `data-theme`、配色与静态部署结构。

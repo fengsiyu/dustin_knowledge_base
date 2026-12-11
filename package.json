@@ -1,0 +1,20 @@
+{
+  "name": "aerial-perception-notes",
+  "version": "1.1.0",
+  "private": true,
+  "description": "面向无人机视觉感知与边缘 AI 部署的静态知识库",
+  "scripts": {
+    "build:ink": "esbuild assets/js/ink/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/ink.bundle.js"
+  },
+  "keywords": [],
+  "author": "fengsiyu",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "html2canvas": "^1.4.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}
