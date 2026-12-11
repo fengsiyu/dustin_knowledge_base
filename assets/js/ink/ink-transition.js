@@ -23,6 +23,7 @@ export class InkTransition {
     this.capturing = false;
     this.captureQueued = false;
     this.resizeTimer = 0;
+    this.pendingToggle = null;
     this.events = new AbortController();
     this.resizeObserver = null;
     this.mutationObserver = null;
@@ -77,6 +78,10 @@ export class InkTransition {
 
     if (options.observeChanges !== false) {
       this.mutationObserver = new MutationObserver((records) => {
+        if (this.capturePaused) {
+          this.captureQueued = true;
+          return;
+        }
         if (records.some(affectsCapture)) this.invalidate();
       });
       this.mutationObserver.observe(document.body, {
@@ -140,10 +145,18 @@ export class InkTransition {
     return this.frame !== null;
   }
 
+  get capturePaused() {
+    return document.body.classList.contains('lathe-flight-open');
+  }
+
   invalidate() {
     if (this.disposed || !this.renderer) return;
     this.captureGen += 1;
     this.captureQueued = true;
+    // html2canvas blocks the main thread while it rasterizes the full document.
+    // Keep the existing snapshots during the fullscreen drone flight and refresh
+    // them once the aircraft has returned, so takeoff and landing stay smooth.
+    if (this.capturePaused) return;
     this.renderer.invalidate();
     this.scheduleCapture(RESIZE_DEBOUNCE_MS);
   }
@@ -167,6 +180,82 @@ export class InkTransition {
 
   toggle(point) {
     if (this.disposed) return;
+    const target = point || this.toggleCenter();
+    const renderer = this.renderer;
+
+    if (!renderer || reducedMotion.matches) {
+      this.crossFade(otherTheme(getTheme()));
+      return;
+    }
+
+    if (this.pendingToggle) {
+      this.pendingToggle.point = target;
+      return;
+    }
+
+    const request = { point: target };
+    this.pendingToggle = request;
+    this.toggleButton?.setAttribute('aria-busy', 'true');
+    void this.prepareToggle(request);
+  }
+
+  async prepareToggle(request) {
+    const ready = await this.ensureSnapshots();
+    if (this.disposed || this.pendingToggle !== request) return;
+
+    this.pendingToggle = null;
+    this.toggleButton?.removeAttribute('aria-busy');
+    if (ready) this.startToggle(request.point);
+    else this.crossFade(otherTheme(getTheme()));
+  }
+
+  async ensureSnapshots() {
+    const renderer = this.renderer;
+    if (!renderer || renderer.isLost || reducedMotion.matches) return false;
+
+    if (!this.fontsReady) {
+      try {
+        await document.fonts.ready;
+      } catch (error) {
+        // Capture can still proceed with fallback fonts.
+      }
+      if (this.disposed) return false;
+      this.fontsReady = true;
+      this.invalidate();
+    }
+
+    const startedAt = performance.now();
+    while (
+      !this.disposed &&
+      this.renderer === renderer &&
+      !renderer.isLost &&
+      !reducedMotion.matches
+    ) {
+      const current = getTheme();
+      const to = otherTheme(current);
+      const ready = this.capturePaused
+        ? renderer.hasSnapshot(current) && renderer.hasSnapshot(to)
+        : renderer.hasValid(current, layoutKey(renderScale())) &&
+          renderer.hasValid(to, layoutKey(renderScale()));
+
+      if (ready && !this.capturing) return true;
+      if (performance.now() - startedAt > 15000) return false;
+
+      if (
+        !this.capturing &&
+        !this.capturePaused &&
+        !this.frame &&
+        !document.documentElement.classList.contains('theme-fade')
+      ) {
+        void this.captureAll();
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, 60));
+    }
+    return false;
+  }
+
+  startToggle(point) {
+    if (this.disposed) return;
     const current = getTheme();
     const to = otherTheme(current);
     const center = point || this.toggleCenter();
@@ -177,13 +266,18 @@ export class InkTransition {
     const scale = renderScale();
     const key = layoutKey(scale);
     const interrupting = this.frame !== null;
+    // Entering the immersive flight mode hides the scrollbar and reflows the page.
+    // Its snapshots were valid a moment ago, so reuse them instead of paying for a
+    // full-document capture while the drone is in the air.
+    const snapshotsReady = renderer && this.capturePaused
+      ? renderer.hasSnapshot(to) && (interrupting || renderer.hasSnapshot(current))
+      : renderer?.hasValid(to, key) && (interrupting || renderer.hasValid(current, key));
     const canAnimate =
       renderer !== null &&
       !reducedMotion.matches &&
       !this.capturing &&
       !document.documentElement.classList.contains('theme-fade') &&
-      renderer.hasValid(to, key) &&
-      (interrupting || renderer.hasValid(current, key));
+      snapshotsReady;
 
     if (!canAnimate || !renderer) {
       this.cancel();
@@ -337,12 +431,20 @@ export class InkTransition {
   scheduleCapture(delay) {
     if (this.disposed) return;
     window.clearTimeout(this.resizeTimer);
+    if (this.capturePaused) {
+      this.captureQueued = true;
+      return;
+    }
     this.resizeTimer = window.setTimeout(() => void this.captureAll(), delay);
   }
 
   async captureAll() {
     const renderer = this.renderer;
     if (this.disposed || !this.fontsReady || !renderer || renderer.isLost || reducedMotion.matches) {
+      return;
+    }
+    if (this.capturePaused) {
+      this.captureQueued = true;
       return;
     }
     if (

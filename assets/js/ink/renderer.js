@@ -142,6 +142,11 @@ export class InkRenderer {
     return !this.lost && this.textures.get(theme)?.key === key;
   }
 
+  hasSnapshot(theme) {
+    const entry = this.textures.get(theme);
+    return !this.lost && Boolean(entry?.key && entry.width > 0 && entry.height > 0);
+  }
+
   freeze(frame) {
     if (this.lost) return false;
     const gl = this.gl;

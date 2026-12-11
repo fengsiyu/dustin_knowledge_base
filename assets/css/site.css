@@ -735,6 +735,29 @@ body.lathe-flight-open {
   overflow: hidden;
 }
 
+/* Keep the theme control reachable above the immersive flight stage without
+   exposing the rest of the navigation while the drone is airborne. */
+body.lathe-flight-open .site-header {
+  z-index: 1302;
+  pointer-events: none;
+  border-bottom-color: transparent;
+  background: transparent;
+}
+
+body.lathe-flight-open .site-header .brand,
+body.lathe-flight-open .site-header .primary-nav,
+body.lathe-flight-open .site-header .search-trigger,
+body.lathe-flight-open .site-header .nav-toggle {
+  visibility: hidden;
+}
+
+body.lathe-flight-open .site-header [data-theme-toggle] {
+  position: fixed;
+  top: 24px;
+  right: 190px;
+  pointer-events: auto;
+}
+
 .hero-visual::before {
   content: "";
   position: absolute;
@@ -2498,6 +2521,12 @@ body.lathe-flight-open {
   visibility: visible;
 }
 
+/* The glitch canvas sits at z-index 1000, below the immersive drone stage.
+   Drop the hero stacking context only while the overlay is running. */
+html.ink-animating .hero.is-flying .hero-grid {
+  z-index: 999;
+}
+
 html.ink-animating .site-header {
   border-bottom-color: transparent;
   background: transparent;
@@ -2513,6 +2542,11 @@ html.ink-animating .site-header .nav-toggle {
 [data-theme-toggle][data-ink-live] {
   position: relative;
   z-index: 1001;
+}
+
+[data-theme-toggle][data-ink-live][aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.72;
 }
 
 /* CSS fallback for no WebGL2, reduced motion and snapshots that are still preparing. */
