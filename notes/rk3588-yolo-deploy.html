@@ -11,7 +11,7 @@
     document.documentElement.classList.add('js');
     (() => { try { const saved = localStorage.getItem('aerial-notes-theme'); if (saved) document.documentElement.dataset.theme = saved; } catch (_) {} })();
   </script>
-  <link rel="stylesheet" href="../assets/css/site.css?v=3be6db4">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261213-2">
 </head>
 <body data-root="..">
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,19 +52,17 @@
 
           <h2 id="pipeline">系统链路</h2>
           <p>一个实用的无人机视觉链路可以抽象为下面的结构。RK3588 侧优先使用硬件单元完成图像转换，再把 NPU 前后的 CPU 工作压缩到最低。</p>
-          <div class="code-block">
-            <div class="code-head"><span>PIPELINE / RK3588</span><button class="copy-code" type="button">复制</button></div>
-            <pre><code>Camera / RTSP
-    ↓
-MPP decode ──→ RGA resize / letterbox / color convert
-                       ↓
-                 RKNN NPU inference
-                       ↓
-          DFL decode + threshold + NMS
-                       ↓
-              Tracker / 3D projection
-                       ↓
-             ROS2 / MAVLink / gRPC publish</code></pre>
+          <div class="mermaid-block">
+            <div class="mermaid-head"><span>DIAGRAM · MERMAID</span><button class="expand-mermaid" type="button">放大查看</button></div>
+            <div class="mermaid-canvas">
+              <pre class="mermaid">flowchart TD
+  A["Camera / RTSP"] --> B["MPP decode"]
+  B --> C["RGA resize / letterbox / color convert"]
+  C --> D["RKNN NPU inference"]
+  D --> E["DFL decode + threshold + NMS"]
+  E --> F["Tracker / 3D projection"]
+  F --> G["ROS2 / MAVLink / gRPC publish"]</pre>
+            </div>
           </div>
           <p>如果输入是 YUV，尽量让 RGA 直接完成裁剪、缩放和格式转换；如果输入是 NV12 且模型需要 RGB，确认 RGA 与模型输入格式之间不会发生额外的 CPU 转换。每一步“看起来很小”的 copy，在 30~60 FPS 下都会变成固定成本。</p>
 
@@ -177,6 +175,6 @@ outputs = rknn.inference(
   <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">EXPLORE</p><ul><li><a href="../index.html">首页</a></li><li><a href="index.html">知识库</a></li><li><a href="../map/index.html">技术地图</a></li><li><a href="../about/index.html">关于</a></li></ul></section><section><p class="footer-label">CONNECT</p><ul><li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li><li><button type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
   <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
   <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
-  <script src="../assets/js/index-data.js?v=3be6db4" defer></script><script src="../assets/js/site.js?v=3be6db4" defer></script>
+  <script src="../assets/js/index-data.js?v=20261213-2" defer></script><script src="../assets/js/site.js?v=20261213-2" defer></script>
 </body>
 </html>

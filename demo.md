@@ -170,6 +170,25 @@ math = false
 - 命令中的路径、版本和芯片型号必须是实际值的占位符，例如 `<model.onnx>`，不得伪装成可执行事实。
 - 不得把敏感凭据、私钥、真实设备序列号或内网地址写入代码块。
 
+### Mermaid 图表写法
+
+静态页面使用统一容器渲染 Mermaid。图表源码必须写在 `<pre class="mermaid">` 中，外层保留标题、放大按钮和画布，以便主题切换、移动端横向滚动和全屏预览。
+
+```markdown
+<div class="mermaid-block">
+  <div class="mermaid-head"><span>DIAGRAM · MERMAID</span><button class="expand-mermaid" type="button">放大查看</button></div>
+  <div class="mermaid-canvas">
+    <pre class="mermaid">flowchart LR
+  A["Camera"] --> B["Inference"] --> C["Publish"]</pre>
+  </div>
+</div>
+```
+
+- 图表类型写在第一行，例如 `flowchart`、`sequenceDiagram`、`classDiagram`。
+- 节点文字包含斜杠、冒号或中文标点时使用双引号包裹。
+- 不使用外部图标和远程资源，确保 GitHub Pages 离线也能渲染。
+- 页面中存在图表时，站点脚本会自动按需加载 Mermaid，不需要额外引入脚本。
+
 ---
 
 ## 5. 标题层级与固定结构

@@ -4,9 +4,11 @@
   "private": true,
   "description": "面向无人机视觉感知与边缘 AI 部署的静态知识库",
   "scripts": {
+    "build:article": "esbuild assets/js/article/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/article.bundle.js",
+    "build:mermaid": "esbuild assets/js/mermaid/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/mermaid.bundle.js",
     "build:ink": "esbuild assets/js/ink/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/ink.bundle.js",
     "build:hero": "esbuild assets/js/hero/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/lathe.bundle.js",
-    "build:assets": "npm run build:ink && npm run build:hero"
+    "build:assets": "npm run build:article && npm run build:mermaid && npm run build:ink && npm run build:hero"
   },
   "keywords": [],
   "author": "fengsiyu",
@@ -15,6 +17,8 @@
   "dependencies": {
     "gsap": "^3.15.1",
     "html2canvas": "^1.4.1",
+    "mermaid": "^12.4.1",
+    "prismjs": "^1.30.0",
     "three": "^0.181.2"
   },
   "devDependencies": {

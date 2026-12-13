@@ -48,20 +48,14 @@ RK3588 的部署优势不只是 NPU 算力，而是 CPU、GPU、NPU、RGA 和 VP
 
 完整链路分为媒体解码、图像预处理、NPU 推理、检测后处理、跟踪与发布六段。性能优化必须先获得分段耗时，再决定改动位置。
 
-```text
-Camera / RTSP
-      ↓
-MPP decode
-      ↓
-RGA crop / resize / letterbox / color convert
-      ↓
-RKNN NPU inference
-      ↓
-DFL decode + threshold + NMS
-      ↓
-Tracker / 3D projection
-      ↓
-ROS2 / MAVLink / gRPC publish
+```mermaid
+flowchart TD
+  A["Camera / RTSP"] --> B["MPP decode"]
+  B --> C["RGA crop / resize / letterbox / color convert"]
+  C --> D["RKNN NPU inference"]
+  D --> E["DFL decode + threshold + NMS"]
+  E --> F["Tracker / 3D projection"]
+  F --> G["ROS2 / MAVLink / gRPC publish"]
 ```
 
 ### 模型转换

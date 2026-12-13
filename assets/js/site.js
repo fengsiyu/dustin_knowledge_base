@@ -5,12 +5,61 @@
   var root = body.dataset.root || ".";
   var themeKey = "aerial-notes-theme";
   var rootElement = document.documentElement;
+  var siteScriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
 
-  if (document.currentScript && document.currentScript.src) {
+  function assetUrl(filename) {
+    if (!siteScriptUrl) return filename;
+    var base = new URL(siteScriptUrl);
+    var target = new URL(filename, base);
+    var version = base.searchParams.get("v");
+    if (version) target.searchParams.set("v", version);
+    return target.href;
+  }
+
+  function loadScriptOnce(filename, globalName) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+
+    return new Promise(function (resolve, reject) {
+      var existing = document.querySelector('script[data-aerial-asset="' + filename + '"]');
+      if (existing) {
+        existing.addEventListener("load", function () { resolve(window[globalName]); }, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+        return;
+      }
+
+      var script = document.createElement("script");
+      script.src = assetUrl(filename);
+      script.defer = true;
+      script.dataset.aerialAsset = filename;
+      script.addEventListener("load", function () { resolve(window[globalName]); }, { once: true });
+      script.addEventListener("error", reject, { once: true });
+      document.head.appendChild(script);
+    });
+  }
+
+  if (siteScriptUrl) {
     var inkScript = document.createElement("script");
-    inkScript.src = new URL("ink.bundle.js", document.currentScript.src).href;
+    inkScript.src = assetUrl("ink.bundle.js");
     inkScript.defer = true;
     document.head.appendChild(inkScript);
+  }
+
+  function loadArticleEnhancements() {
+    if (document.querySelector(".code-block")) {
+      loadScriptOnce("article.bundle.js", "AerialArticle").then(function (article) {
+        if (article && typeof article.enhance === "function") article.enhance();
+      }).catch(function (error) {
+        console.warn("[article] syntax highlighting unavailable", error);
+      });
+    }
+
+    if (document.querySelector(".mermaid")) {
+      loadScriptOnce("mermaid.bundle.js", "AerialMermaid").then(function (diagrams) {
+        if (diagrams && typeof diagrams.mountAll === "function") diagrams.mountAll();
+      }).catch(function (error) {
+        console.warn("[mermaid] diagram renderer unavailable", error);
+      });
+    }
   }
 
   function setTheme(theme, persist) {
@@ -76,6 +125,7 @@
   }
 
   installContentNavigation();
+  loadArticleEnhancements();
 
   document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
     button.setAttribute("data-ink-live", "");
