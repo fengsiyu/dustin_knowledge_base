@@ -39,6 +39,48 @@
   }
   setTheme(initialTheme, false);
 
+  function resolveUrl(path) {
+    return root === "." ? "./" + path : root + "/" + path;
+  }
+
+  function installContentNavigation() {
+    var nav = document.querySelector(".primary-nav");
+    if (!nav || nav.querySelector("[data-site-blog]")) return;
+    var homeLink = nav.querySelector("a");
+    if (!homeLink) return;
+
+    var blogLink = document.createElement("a");
+    blogLink.href = resolveUrl("notes/index.html");
+    blogLink.textContent = "博客";
+    blogLink.setAttribute("data-site-blog", "");
+
+    var seriesLink = document.createElement("a");
+    seriesLink.href = resolveUrl("series/index.html");
+    seriesLink.textContent = "学习系列";
+    seriesLink.setAttribute("data-site-series", "");
+
+    var archiveLink = document.createElement("a");
+    archiveLink.href = resolveUrl("archive/index.html");
+    archiveLink.textContent = "时间轴";
+    archiveLink.setAttribute("data-site-archive", "");
+
+    if (/\/notes(?:\/|$)/.test(window.location.pathname)) {
+      blogLink.setAttribute("aria-current", "page");
+    }
+    if (/\/series(?:\/|$)/.test(window.location.pathname)) {
+      seriesLink.setAttribute("aria-current", "page");
+    }
+    if (/\/archive(?:\/|$)/.test(window.location.pathname)) {
+      archiveLink.setAttribute("aria-current", "page");
+    }
+
+    homeLink.insertAdjacentElement("afterend", archiveLink);
+    homeLink.insertAdjacentElement("afterend", seriesLink);
+    homeLink.insertAdjacentElement("afterend", blogLink);
+  }
+
+  installContentNavigation();
+
   document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
     button.setAttribute("data-ink-live", "");
     button.addEventListener("click", function (event) {
@@ -72,10 +114,6 @@
   var searchResults = document.getElementById("siteSearchResults");
   var searchHint = document.getElementById("siteSearchHint");
   var index = Array.isArray(window.KB_INDEX) ? window.KB_INDEX : [];
-
-  function resolveUrl(path) {
-    return root === "." ? "./" + path : root + "/" + path;
-  }
 
   function renderSearch(query) {
     if (!searchResults) return;

@@ -18,7 +18,13 @@ math = false
 
 Jetson、RK3588、华为昇腾 310P 与 310B。记录模型转换、量化、运行时、媒体流水线、性能分析和那些只有上板才会遇到的问题。
 
-## 同一颗模型，四套部署契约
+## 内容分类
+
+- **[博客](#博客)**：Jetson、RK3588 与昇腾平台的上板记录。
+- **[学习系列](#学习系列)**：四条硬件平台的转换、量化、推理与调优路线。
+- **[时间轴](#时间轴)**：按日期回看四套边缘平台的部署经验。
+
+## 学习系列
 
 工具链、算子支持、内存布局、精度策略和性能瓶颈各不相同。
 
@@ -67,13 +73,19 @@ RKNN Toolkit2、三核 NPU、RGA 预处理与 MPP 视频解码共同构成端侧
 | Ascend 310P | ONNX → OM（ATC） | soc_version、AIPP、算子支持、H2D/D2H |
 | Ascend 310B | ONNX → OM（ATC） | 型号字符串、CANN 版本、内存峰值与降频 |
 
-## 边缘部署下的平台笔记
+## 博客
 
 - **[Jetson + TensorRT：YOLO 推理部署与性能调优]({{< ref "notes/jetson-tensorrt.md" >}})**：Engine 构建、FP16 / INT8、DLA、DeepStream、功耗模式与常见坑。
 - **[RK3588 + RKNN：YOLO 端侧部署完整链路]({{< ref "notes/rk3588-yolo-deploy.md" >}})**：模型转换、INT8 校准、多核 NPU、RGA 预处理与端到端性能定位。
 - **[昇腾 310P / 310B：YOLO 模型转换与推理]({{< ref "notes/ascend-yolo-deploy.md" >}})**：ATC、OM、AIPP、DVPP、ACL Runtime 与平台迁移注意事项。
 
-## 所有平台都值得先问的七个问题
+## 时间轴
+
+- **2026-12-11**：[RK3588 + RKNN：YOLO 端侧部署完整链路]({{< ref "notes/rk3588-yolo-deploy.md" >}})
+- **2026-12-10**：[Jetson + TensorRT：YOLO 推理部署与性能调优]({{< ref "notes/jetson-tensorrt.md" >}})
+- **2026-12-09**：[昇腾 310P / 310B：YOLO 模型转换与推理]({{< ref "notes/ascend-yolo-deploy.md" >}})
+
+## 系列检查
 
 - 转换工具、板端 runtime、驱动和固件版本已经成对锁定。
 - 训练侧、ONNX 侧和板端预处理完全一致。

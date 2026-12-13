@@ -1,5 +1,32 @@
 window.KB_INDEX = [
   {
+    title: "学习系列 / Learning Series",
+    category: "内容合集",
+    description: "按五个板块组织的 20 条学习线：模型、训练、部署、ROS2 与飞控通信。",
+    url: "series/index.html",
+    tags: "学习系列 学习路径 基础 实践 算法 部署 ROS2 PX4",
+    date: "2026.12.13",
+    read: "20 SERIES"
+  },
+  {
+    title: "博客 / Technical Blog",
+    category: "内容合集",
+    description: "按五大板块整理的技术博客、上板记录、调参经验与失败复盘。",
+    url: "notes/index.html",
+    tags: "博客 技术笔记 实践 复盘 YOLO RKNN Ascend ROS2 PX4",
+    date: "2026.12.13",
+    read: "07 POSTS"
+  },
+  {
+    title: "时间轴 / Timeline",
+    category: "内容合集",
+    description: "按年份回看全部技术博客，并进入五个板块各自的内容时间线。",
+    url: "archive/index.html",
+    tags: "时间轴 archive timeline 博客 历史 板块",
+    date: "2026.12.13",
+    read: "07 LOGS"
+  },
+  {
     title: "目标检测 / Detection",
     category: "知识板块",
     description: "检测模型、训练方法、算法实践与新算法学习。",

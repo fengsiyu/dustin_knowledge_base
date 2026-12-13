@@ -13,6 +13,8 @@
 ## 特点
 
 - 纯 HTML / CSS / JavaScript，静态部署无需运行时构建
+- 全站提供“博客 / 学习系列 / 时间轴”三入口，五个板块内部也可快速切换
+- 全站总时间轴与五个板块独立时间轴，按日期回看技术博客与实践记录
 - WebGL2 Digital Glitch 深色 / 亮色切换，支持主题持久化与 CSS 降级
 - 首页 Lathe 蓝图无人机：逐笔绘图、悬停显露、全屏起飞、鼠标跟随与旋翼光带
 - 站内搜索、分类筛选、文章目录、代码复制
@@ -93,7 +95,7 @@ git push -u origin main
 .
 ├── index.html                  # 首页
 ├── notes/
-│   ├── index.html              # 知识库索引
+│   ├── index.html              # 博客索引
 │   ├── rk3588-yolo-deploy.html
 │   ├── ascend-yolo-deploy.html
 │   ├── jetson-tensorrt.html
@@ -101,12 +103,21 @@ git push -u origin main
 │   ├── mot-tracking.html
 │   ├── pointcloud-3d.html
 │   └── ros2-px4.html
+├── series/
+│   └── index.html              # 学习系列总览
+├── archive/
+│   └── index.html              # 全站时间轴
 ├── topics/
 │   ├── detection.html          # 目标检测板块
 │   ├── tracking.html           # 目标跟踪板块
 │   ├── deployment.html         # 模型边缘端部署板块
 │   ├── ros2.html               # ROS2 中间件板块
 │   └── flight-control.html     # 飞控与通信板块
+├── content/
+│   ├── notes/                  # Hugo Markdown 笔记源
+│   ├── series/                 # Hugo Markdown 学习系列源
+│   ├── archive/                # Hugo Markdown 全站时间轴源
+│   └── topics/                 # Hugo Markdown 专题源
 ├── map/index.html              # 技术地图
 ├── about/index.html            # 关于
 ├── assets/
@@ -130,8 +141,9 @@ git push -u origin main
 1. 复制一个现有的文章 HTML，修改文件名与正文。
 2. 将文章归入 `topics/` 下对应板块，并在板块页增加专题卡片。
 3. 在 `notes/index.html` 增加对应的知识卡片，并设置 `data-categories`。
-4. 在 `assets/js/index-data.js` 增加搜索条目。
-5. 更新首页最近更新和前后篇导航。
+4. 在 `archive/index.html` 与对应板块页的 `#timeline` 中增加日期行。
+5. 在 `assets/js/index-data.js` 增加搜索条目。
+6. 更新首页最近更新和前后篇导航。
 
 所有页面都使用相对路径，因此新增文件时请沿用现有的 `../assets/...` 与 `../index.html` 写法。
 
