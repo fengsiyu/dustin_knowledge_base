@@ -64,6 +64,11 @@
     archiveLink.textContent = "时间轴";
     archiveLink.setAttribute("data-site-archive", "");
 
+    var aboutLink = document.createElement("a");
+    aboutLink.href = resolveUrl("about/index.html");
+    aboutLink.textContent = "关于";
+    aboutLink.setAttribute("data-site-about", "");
+
     if (/\/notes(?:\/|$)/.test(window.location.pathname)) {
       blogLink.setAttribute("aria-current", "page");
     }
@@ -73,10 +78,18 @@
     if (/\/archive(?:\/|$)/.test(window.location.pathname)) {
       archiveLink.setAttribute("aria-current", "page");
     }
+    if (/\/about(?:\/|$)/.test(window.location.pathname)) {
+      aboutLink.setAttribute("aria-current", "page");
+    }
 
-    homeLink.insertAdjacentElement("afterend", archiveLink);
     homeLink.insertAdjacentElement("afterend", seriesLink);
     homeLink.insertAdjacentElement("afterend", blogLink);
+
+    var lastBoardLink = nav.querySelector("a:last-of-type");
+    if (lastBoardLink) {
+      lastBoardLink.insertAdjacentElement("afterend", aboutLink);
+      lastBoardLink.insertAdjacentElement("afterend", archiveLink);
+    }
   }
 
   installContentNavigation();
