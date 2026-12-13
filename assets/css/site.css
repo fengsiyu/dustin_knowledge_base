@@ -2094,19 +2094,6 @@ body.lathe-flight-open .site-header [data-theme-toggle] {
   transform: translateX(4px);
 }
 
-.board-archive .archive-year {
-  grid-template-columns: 90px minmax(0, 1fr);
-  gap: 26px;
-}
-
-.board-archive .archive-year > h2 {
-  padding-top: 12px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-}
-
 .archive-board-links {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2861,19 +2848,13 @@ body.lathe-flight-open .site-header [data-theme-toggle] {
     gap: 38px;
   }
 
-  .archive-year,
-  .board-archive .archive-year {
+  .archive-year {
     grid-template-columns: 1fr;
     gap: 12px;
   }
 
   .archive-year > h2 {
     font-size: 2.45rem;
-  }
-
-  .board-archive .archive-year > h2 {
-    padding-top: 0;
-    font-size: 0.68rem;
   }
 
   .archive-row {
