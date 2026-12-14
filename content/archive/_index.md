@@ -38,13 +38,13 @@ math = false
 
 ## 导航
 
+- **传感器时间轴**：[传感器板块]({{< ref "topics/sensors.md" >}})。
 - **目标检测时间轴**：[目标检测板块]({{< ref "topics/detection.md" >}})。
 - **目标跟踪时间轴**：[目标跟踪板块]({{< ref "topics/tracking.md" >}})。
 - **边缘部署时间轴**：[模型边缘端部署板块]({{< ref "topics/deployment.md" >}})。
 - **ROS2 时间轴**：[ROS2 板块]({{< ref "topics/ros2.md" >}})。
 - **飞控通信时间轴**：[飞控与通信板块]({{< ref "topics/flight-control.md" >}})。
 - **大模型时间轴**：[大模型板块]({{< ref "topics/large-model.md" >}})。
-- **传感器时间轴**：[传感器板块]({{< ref "topics/sensors.md" >}})。
 - **学习系列总览**：[按七个板块查看 28 条学习线]({{< ref "series/_index.md" >}})。
 
 ## 参考
