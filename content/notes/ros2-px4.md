@@ -11,7 +11,7 @@ aliases = ["/notes/ros2-px4.html"]
 series = ["飞控通信"]
 externalLink = ""
 toc = true
-math = false
+math = true
 +++
 
 ## 介绍
@@ -81,6 +81,36 @@ PX4 uXRCE-DDS Client ── DDS ── Micro XRCE-DDS Agent ── ROS2
 ### 坐标与时间
 
 PX4 常用 NED（North-East-Down，北东地）与 FRD（Forward-Right-Down，前右下）机体坐标系；ROS / REP-103 常用 ENU（East-North-Up，东北天）与 FLU（Forward-Left-Up，前左上）。MAVROS 提供了一些转换，但不同 topic 的 `frame_id` 和语义仍需逐一确认。
+
+若只交换水平轴并翻转竖直轴，位置从 NED 到 ENU 的映射为：
+
+$$
+p_{\mathrm{ENU}}=
+\begin{bmatrix}
+0 & 1 & 0\\
+1 & 0 & 0\\
+0 & 0 & -1
+\end{bmatrix}
+p_{\mathrm{NED}}
+$$
+
+| 符号 | 含义 | 核对方式 |
+| --- | --- | --- |
+| $p_{\mathrm{NED}}$ | 北东地位置 | 确认 z 向下为正 |
+| $p_{\mathrm{ENU}}$ | 东北天位置 | 确认 x 向东、y 向北、z 向上 |
+| 旋转矩阵 | NED→ENU 的轴交换 | 左右手方向与 topic 约定必须一致 |
+
+方位角同样不能只改符号，还要考虑参考零方向。若两侧零方向分别沿北轴与东轴，可按下面的关系核对：
+
+$$
+\psi_{\mathrm{ENU}}=\frac{\pi}{2}-\psi_{\mathrm{NED}}
+$$
+
+| 符号 | 含义 | 常见错误 |
+| --- | --- | --- |
+| $\psi_{\mathrm{NED}}$ | NED 下的 yaw | 顺时针为正 |
+| $\psi_{\mathrm{ENU}}$ | ENU 下的 yaw | 逆时针为正 |
+| $\pi/2$ | 北轴到东轴的基准差 | 忽略后会稳定偏转 90° |
 
 | 对象 | 典型约定 | 易错点 |
 | --- | --- | --- |

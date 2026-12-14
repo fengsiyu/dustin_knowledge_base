@@ -1,6 +1,6 @@
 +++
 title = "学习系列"
-description = "按五个技术板块组织 20 条连续学习线，覆盖检测、跟踪、边缘部署、ROS2 与飞控通信。"
+description = "按七个技术板块组织 28 条连续学习线，覆盖检测、跟踪、边缘部署、ROS2、飞控通信、大模型与传感器。"
 date = '2026-12-13'
 draft = false
 categories = ["其他"]
@@ -16,7 +16,7 @@ math = false
 
 ## 介绍
 
-学习系列把五个技术板块拆成 20 条连续学习线。每条路线都从问题和基础出发，经过训练、部署或系统联调，最后回到统一基线、工程评价和失败复盘。
+学习系列把七个技术板块拆成 28 条连续学习线。每条路线都从问题和基础出发，经过训练、部署、传感器接入或系统联调，最后回到统一基线、工程评价和失败复盘。
 
 博客用于记录具体问题、调参过程和上板经验；学习系列用于建立可重复执行的学习顺序。二者在同一个板块内互相补充。
 
@@ -77,9 +77,31 @@ math = false
 
 完整系列见[飞控与通信板块]({{< ref "topics/flight-control.md" >}})。
 
+### 大模型
+
+理解 Transformer、视觉语言模型、开放词汇感知与边缘推理的能力边界。
+
+- 基础与架构：注意力、Tokenizer、ViT、CLIP、视觉投影与上下文长度。
+- 训练与适配：SFT、LoRA、指令数据、JSON Schema、拒答与评测。
+- 无人机视觉理解：开放词汇检索、场景描述、关键帧与多模型协同。
+- 边缘推理与部署：量化、KV Cache、首 token、Jetson / RK3588 / Ascend 与降级。
+
+完整系列见[大模型板块]({{< ref "topics/large-model.md" >}})。
+
+### 传感器
+
+从物理量、成像链路和多传感器几何出发，为检测、跟踪、三维感知和飞控集成建立可信输入。
+
+- 成像与相机标定：针孔模型、焦距、视场、畸变、快门、内参与重投影误差。
+- 多传感器几何：双目基线、视差、外参、NED / ENU、FRD / FLU 与时间同步。
+- 吊舱与光电通道：可见光、红外、激光测距、NETD、光轴校准与云台稳定。
+- 激光雷达与点云：扫描 / 面阵激光、点频、角分辨率、回波、运动补偿与 `PointCloud2`。
+
+完整系列见[传感器板块]({{< ref "topics/sensors.md" >}})。
+
 ## 导航
 
-- **五个板块**：[目标检测]({{< ref "topics/detection.md" >}})、[目标跟踪]({{< ref "topics/tracking.md" >}})、[边缘部署]({{< ref "topics/deployment.md" >}})、[ROS2]({{< ref "topics/ros2.md" >}})、[飞控与通信]({{< ref "topics/flight-control.md" >}})。
+- **七个板块**：[目标检测]({{< ref "topics/detection.md" >}})、[目标跟踪]({{< ref "topics/tracking.md" >}})、[边缘部署]({{< ref "topics/deployment.md" >}})、[ROS2]({{< ref "topics/ros2.md" >}})、[飞控与通信]({{< ref "topics/flight-control.md" >}})、[大模型]({{< ref "topics/large-model.md" >}})、[传感器]({{< ref "topics/sensors.md" >}})。
 - **技术博客**：[进入博客索引](../notes/)。
 - **全站时间轴**：[按日期查看全部文章](../archive/)。
 

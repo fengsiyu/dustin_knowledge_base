@@ -11,14 +11,14 @@
     document.documentElement.classList.add('js');
     (() => { try { const saved = localStorage.getItem('aerial-notes-theme'); if (saved) document.documentElement.dataset.theme = saved; } catch (_) {} })();
   </script>
-  <link rel="stylesheet" href="../assets/css/site.css?v=20261213-2">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261214-1">
 </head>
 <body data-root="..">
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a>
-      <nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html" aria-current="page">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html">飞控通信</a><a href="../archive/index.html" data-site-archive>时间轴</a><a href="../about/index.html" data-site-about>关于</a></nav>
+      <nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html" aria-current="page">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html">飞控通信</a><a href="../topics/large-model.html">大模型</a><a href="../topics/sensors.html">传感器</a><a href="../archive/index.html" data-site-archive>时间轴</a><a href="../about/index.html" data-site-about>关于</a></nav>
       <div class="header-actions">
         <button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
         <button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
@@ -40,7 +40,7 @@
 
     <section class="article-wrap">
       <div class="shell article-layout">
-        <article class="article-body">
+        <article class="article-body" data-math>
           <details class="mobile-toc">
             <summary>本文目录 / CONTENTS</summary>
             <ol><li><a href="#pipeline">系统链路</a></li><li><a href="#convert">模型转换</a></li><li><a href="#quantize">INT8 量化</a></li><li><a href="#runtime">板端推理</a></li><li><a href="#performance">性能定位</a></li><li><a href="#checklist">上线检查</a></li></ol>
@@ -94,6 +94,22 @@ rknn.release()</code></pre>
           </ul>
 
           <h2 id="quantize">INT8 量化</h2>
+          <p>量化把浮点激活映射到有限整数范围。设浮点输入为 $x$、量化 scale 为 $s$、zero point 为 $z$，则量化与反量化可写成：</p>
+          $$
+          q=\mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right)+z,q_{\min},q_{\max}\right),
+          \qquad
+          \hat{x}=s(q-z)
+          $$
+          <table class="data-table math-symbols">
+            <thead><tr><th>符号</th><th>含义</th><th>RKNN 检查项</th></tr></thead>
+            <tbody>
+              <tr><td>$s$</td><td>量化 scale</td><td>由校准统计得到，逐层或逐通道不同</td></tr>
+              <tr><td>$z$</td><td>zero point</td><td>影响非对称量化映射</td></tr>
+              <tr><td>$q$</td><td>量化整数</td><td>数据类型与目标 NPU 支持有关</td></tr>
+              <tr><td>$\hat{x}$</td><td>反量化结果</td><td>与浮点输出逐层比较误差</td></tr>
+              <tr><td>$q_{\min},q_{\max}$</td><td>整数范围</td><td>发生大量饱和时检查校准集与异常激活</td></tr>
+            </tbody>
+          </table>
           <p>量化误差通常来自校准集与真实分布不一致。校准图片应覆盖白天、逆光、夜间、运动模糊、小目标、遮挡和不同场景尺度；不要从训练集中随手抽几百张相似帧，更不能混入测试集。</p>
           <table class="data-table">
             <thead><tr><th>检查项</th><th>建议</th><th>失败表现</th></tr></thead>
@@ -175,6 +191,6 @@ outputs = rknn.inference(
   <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">EXPLORE</p><ul><li><a href="../index.html">首页</a></li><li><a href="index.html">知识库</a></li><li><a href="../map/index.html">技术地图</a></li><li><a href="../about/index.html">关于</a></li></ul></section><section><p class="footer-label">CONNECT</p><ul><li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li><li><button type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
   <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
   <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
-  <script src="../assets/js/index-data.js?v=20261213-2" defer></script><script src="../assets/js/site.js?v=20261213-2" defer></script>
+  <script src="../assets/js/index-data.js?v=20261214-1" defer></script><script src="../assets/js/site.js?v=20261214-1" defer></script>
 </body>
 </html>

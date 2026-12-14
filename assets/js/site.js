@@ -60,6 +60,14 @@
         console.warn("[mermaid] diagram renderer unavailable", error);
       });
     }
+
+    if (document.querySelector("[data-math]")) {
+      loadScriptOnce("math.bundle.js", "AerialMath").then(function (math) {
+        if (math && typeof math.render === "function") math.render();
+      }).catch(function (error) {
+        console.warn("[math] KaTeX renderer unavailable", error);
+      });
+    }
   }
 
   function setTheme(theme, persist) {

@@ -11,7 +11,7 @@ aliases = ["/notes/jetson-tensorrt.html"]
 series = ["边缘部署"]
 externalLink = ""
 toc = true
-math = false
+math = true
 +++
 
 ## 介绍
@@ -73,6 +73,23 @@ tracker / ROS2 / MAVLink
 ### FP16 与 INT8
 
 FP16 通常是最先启用的路径，精度风险相对较小；INT8 需要代表性校准集和完整精度回归。YOLO 检测头与激活分布对量化较敏感，不能只看 Engine 是否构建成功。
+
+对称 INT8 量化可为每个张量确定一个 scale，并把浮点值映射到 8 位范围：
+
+$$
+s=\frac{\max |x|}{127},
+\qquad
+q=\mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right),-127,127\right),
+\qquad
+\hat{x}=sq
+$$
+
+| 符号 | 含义 | TensorRT 检查项 |
+| --- | --- | --- |
+| $s$ | 对称量化 scale | 校准集分布直接决定其是否合理 |
+| $q$ | INT8 整数 | 确认算子使用的量化粒度 |
+| $\hat{x}$ | 反量化结果 | 与 FP16 输出逐层对照 |
+| $127$ | 对称正区间上限 | 异常激活会造成饱和或过大 scale |
 
 ```text
 1. FP32 / FP16 输出作为参考

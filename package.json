@@ -6,9 +6,10 @@
   "scripts": {
     "build:article": "esbuild assets/js/article/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/article.bundle.js",
     "build:mermaid": "esbuild assets/js/mermaid/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/mermaid.bundle.js",
+    "build:math": "esbuild assets/js/math/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/math.bundle.js",
     "build:ink": "esbuild assets/js/ink/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/ink.bundle.js",
     "build:hero": "esbuild assets/js/hero/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/lathe.bundle.js",
-    "build:assets": "npm run build:article && npm run build:mermaid && npm run build:ink && npm run build:hero"
+    "build:assets": "npm run build:article && npm run build:mermaid && npm run build:math && npm run build:ink && npm run build:hero"
   },
   "keywords": [],
   "author": "fengsiyu",
@@ -17,6 +18,7 @@
   "dependencies": {
     "gsap": "^3.15.1",
     "html2canvas": "^1.4.1",
+    "katex": "^0.18.10",
     "mermaid": "^12.4.1",
     "prismjs": "^1.30.0",
     "three": "^0.181.2"

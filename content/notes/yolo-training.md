@@ -11,7 +11,7 @@ aliases = ["/notes/yolo-training.html"]
 series = ["目标检测"]
 externalLink = ""
 toc = true
-math = false
+math = true
 +++
 
 ## 介绍
@@ -84,6 +84,29 @@ math = false
 ### 评测与导出设计
 
 总体 mAP 不能替代业务分析。测试结果应至少按目标尺寸、光照条件、场景和视频序列分层统计，并逐帧查看漏检与误检位置。
+
+检测指标从混淆矩阵出发。对类别 $c$，precision 与 recall 分别衡量“报出的目标有多少是真的”和“真实目标有多少被找回”：
+
+$$
+\mathrm{Precision}=\frac{TP}{TP+FP},
+\qquad
+\mathrm{Recall}=\frac{TP}{TP+FN}
+$$
+
+| 符号 | 含义 | 使用说明 |
+| --- | --- | --- |
+| $TP$ | 真正例 | 与标注 IoU 达到阈值且类别正确的检测 |
+| $FP$ | 假正例 | 背景误检或类别、位置不满足匹配条件 |
+| $FN$ | 假反例 | 被漏检的真实目标 |
+| $C$ | 类别数 | mAP 汇总时按类别平均 |
+
+AP 是 precision–recall 曲线下的面积，mAP 则对各类 AP 汇总：
+
+$$
+\mathrm{AP}_c=\int_0^1 p_c(r_c)\,dr_c,
+\qquad
+\mathrm{mAP}=\frac{1}{C}\sum_{c=1}^{C}\mathrm{AP}_c
+$$
 
 训练阶段就要确定导出格式和预处理边界：输入是否为静态 shape、颜色顺序是什么、letterbox 如何计算、Sigmoid / DFL / NMS 留在模型内还是交给后处理。否则离线指标很好，板上却无法等价复现。
 

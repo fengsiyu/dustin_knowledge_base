@@ -11,7 +11,7 @@ aliases = ["/notes/rk3588-yolo-deploy.html"]
 series = ["边缘部署"]
 externalLink = ""
 toc = true
-math = false
+math = true
 +++
 
 ## 介绍
@@ -69,6 +69,22 @@ flowchart TD
 - 记录 ONNX opset、RKNN Toolkit2 版本、runtime 版本和导出模型哈希。
 
 ### INT8 量化
+
+量化把浮点激活映射到有限整数范围。设浮点输入为 $x$、量化 scale 为 $s$、zero point 为 $z$，则量化与反量化可写成：
+
+$$
+q=\mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right)+z,q_{\min},q_{\max}\right),
+\qquad
+\hat{x}=s(q-z)
+$$
+
+| 符号 | 含义 | RKNN 检查项 |
+| --- | --- | --- |
+| $s$ | 量化 scale | 由校准统计得到，逐层或逐通道不同 |
+| $z$ | zero point | 影响非对称量化映射 |
+| $q$ | 量化整数 | 数据类型与目标 NPU 支持有关 |
+| $\hat{x}$ | 反量化结果 | 与浮点输出逐层比较误差 |
+| $q_{\min},q_{\max}$ | 整数范围 | 发生大量饱和时检查校准集与异常激活 |
 
 量化误差通常来自校准集与真实分布不一致。校准图片应覆盖白天、逆光、夜间、运动模糊、小目标、遮挡和不同场景尺度；不要从训练集随机抽几百张相似帧，更不能混入测试集。
 

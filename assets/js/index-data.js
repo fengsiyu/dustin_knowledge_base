@@ -2,29 +2,29 @@ window.KB_INDEX = [
   {
     title: "学习系列 / Learning Series",
     category: "内容合集",
-    description: "按五个板块组织的 20 条学习线：模型、训练、部署、ROS2 与飞控通信。",
+    description: "按七个板块组织的 28 条学习线：模型、训练、部署、ROS2、飞控通信、大模型与传感器。",
     url: "series/index.html",
-    tags: "学习系列 学习路径 基础 实践 算法 部署 ROS2 PX4",
+    tags: "学习系列 学习路径 基础 实践 算法 部署 ROS2 PX4 VLM 相机 激光雷达",
     date: "2026.12.13",
-    read: "20 SERIES"
+    read: "28 SERIES"
   },
   {
     title: "博客 / Technical Blog",
     category: "内容合集",
-    description: "按五大板块整理的技术博客、上板记录、调参经验与失败复盘。",
+    description: "按七大板块整理的技术博客、上板记录、调参经验与失败复盘。",
     url: "notes/index.html",
-    tags: "博客 技术笔记 实践 复盘 YOLO RKNN Ascend ROS2 PX4",
+    tags: "博客 技术笔记 实践 复盘 YOLO RKNN Ascend ROS2 PX4 VLM 传感器 相机 激光雷达",
     date: "2026.12.13",
-    read: "07 POSTS"
+    read: "11 POSTS"
   },
   {
     title: "时间轴 / Timeline",
     category: "内容合集",
-    description: "按年份回看全部技术博客，并进入五个板块各自的内容时间线。",
+    description: "按年份回看全部技术博客，并进入七个板块各自的内容时间线。",
     url: "archive/index.html",
     tags: "时间轴 archive timeline 博客 历史 板块",
     date: "2026.12.13",
-    read: "07 LOGS"
+    read: "11 LOGS"
   },
   {
     title: "目标检测 / Detection",
@@ -70,6 +70,60 @@ window.KB_INDEX = [
     tags: "PX4 MAVLink MAVROS2 μXRCE-DDS 飞控 通信 Offboard",
     date: "2026.12.11",
     read: "BOARD 05"
+  },
+  {
+    title: "大模型 / Large Models",
+    category: "知识板块",
+    description: "Transformer、视觉语言模型、开放词汇感知、LoRA 与边缘推理。",
+    url: "topics/large-model.html",
+    tags: "大模型 VLM Transformer Qwen2.5-VL LoRA 量化 边缘推理",
+    date: "2026.12.14",
+    read: "BOARD 06"
+  },
+  {
+    title: "传感器 / Sensors",
+    category: "知识板块",
+    description: "单目与双目相机、双光与三光吊舱、激光雷达、面阵激光，以及标定、同步和目标定位。",
+    url: "topics/sensors.html",
+    tags: "传感器 相机 双目 吊舱 红外 激光雷达 面阵激光 标定 点云",
+    date: "2026.12.14",
+    read: "BOARD 07"
+  },
+  {
+    title: "Qwen2.5-VL：无人机视觉理解与边缘部署",
+    category: "大模型 · VLM",
+    description: "视觉 token、开放词汇检索、LoRA 微调、量化与 Jetson / RK3588 / 昇腾部署边界。",
+    url: "notes/llm-vlm-uav.html",
+    tags: "Qwen2.5-VL VLM LoRA Transformer 量化 边缘推理",
+    date: "2026.12.14",
+    read: "10 MIN"
+  },
+  {
+    title: "单目与双目相机：成像模型、标定与深度计算",
+    category: "传感器 · 相机",
+    description: "针孔投影、内参畸变、双目基线、视差深度、误差传播、时间同步与标定验证。",
+    url: "notes/camera-depth-calibration.html",
+    tags: "传感器 相机 双目 标定 深度 视差 内参 外参",
+    date: "2026.12.14",
+    read: "9 MIN"
+  },
+  {
+    title: "双光与三光吊舱：可见光、红外与激光测距",
+    category: "传感器 · 吊舱",
+    description: "可见光、红外与激光通道，以及 FOV、IFOV、NETD、光轴校准、云台稳定和目标地理定位。",
+    url: "notes/eo-ir-laser-pod.html",
+    tags: "传感器 吊舱 可见光 红外 激光测距 光轴 云台 定位",
+    date: "2026.12.13",
+    read: "8 MIN"
+  },
+  {
+    title: "激光雷达与面阵激光：从点到面的三维感知",
+    category: "传感器 · 激光雷达",
+    description: "扫描式与 Flash 面阵激光的原理、点频、角分辨率、量程、运动畸变、多回波与 ROS2 接入。",
+    url: "notes/lidar-area-array.html",
+    tags: "传感器 激光雷达 面阵激光 Flash LiDAR 点云 运动畸变 ROS2",
+    date: "2026.12.12",
+    read: "10 MIN"
   },
   {
     title: "RK3588 + RKNN：YOLO 端侧部署完整链路",

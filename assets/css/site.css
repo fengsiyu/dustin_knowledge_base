@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap");
+@import url("katex.min.css?v=20261214-1");
 
 :root {
   --sans: "Manrope", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -71,6 +72,10 @@ html[data-theme="light"] {
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -1560,6 +1565,48 @@ body.lathe-flight-open .site-header [data-theme-toggle] {
   font-size: 0.84em;
 }
 
+.article-body .katex-display {
+  margin: 18px 0 !important;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.article-body .katex {
+  font-size: 1.05em;
+}
+
+.article-body .math-symbols {
+  margin-top: 14px;
+}
+
+.article-figure {
+  margin: 26px 0 32px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.article-figure img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #0c110e;
+}
+
+.article-figure figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.65;
+}
+
 .code-block {
   position: relative;
   margin: 24px 0 30px;
@@ -2259,7 +2306,7 @@ body.lathe-flight-open .site-header [data-theme-toggle] {
   padding: 24px;
 }
 
-.series-board:last-child {
+.series-board:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
@@ -2390,7 +2437,7 @@ body.lathe-flight-open .site-header [data-theme-toggle] {
 
 .archive-board-links {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   border-top: 1px solid var(--line-strong);
   border-left: 1px solid var(--line);
 }
@@ -2890,7 +2937,7 @@ body.lathe-flight-open .site-header [data-theme-toggle] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .series-board:last-child {
+  .series-board:last-child:nth-child(odd) {
     grid-column: auto;
   }
 

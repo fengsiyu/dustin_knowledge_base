@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#0d100f">
   <link rel="icon" type="image/svg+xml" href="../assets/images/mark.svg">
   <script>document.documentElement.classList.add('js');(()=>{try{const s=localStorage.getItem('aerial-notes-theme');if(s)document.documentElement.dataset.theme=s;}catch(_){}})();</script>
-  <link rel="stylesheet" href="../assets/css/site.css?v=20261213-2">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261214-1">
 </head>
 <body data-root="..">
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html" aria-current="page">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html">飞控通信</a><a href="../archive/index.html" data-site-archive>时间轴</a><a href="../about/index.html" data-site-about>关于</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html" aria-current="page">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html">飞控通信</a><a href="../topics/large-model.html">大模型</a><a href="../topics/sensors.html">传感器</a><a href="../archive/index.html" data-site-archive>时间轴</a><a href="../about/index.html" data-site-about>关于</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
 
   <main id="main">
     <section class="article-hero"><div class="shell">
@@ -24,7 +24,7 @@
     </div></section>
 
     <section class="article-wrap"><div class="shell article-layout">
-      <article class="article-body">
+      <article class="article-body" data-math>
         <details class="mobile-toc"><summary>本文目录 / CONTENTS</summary><ol><li><a href="#represent">点云表示</a></li><li><a href="#pillars">PointPillars</a></li><li><a href="#centerpoint">CenterPoint</a></li><li><a href="#frames">坐标系与标定</a></li><li><a href="#deploy">边缘部署</a></li><li><a href="#checklist">上线检查</a></li></ol></details>
 
         <p>与图像不同，点云没有固定的像素网格。相同场景会因雷达线束、扫描角度、距离与运动产生完全不同的点数分布。因此 3D 检测系统的关键不只是网络结构，还包括点云组织方式、数据增广和标定质量。</p>
@@ -41,6 +41,34 @@
           </tbody>
         </table>
         <p>BEV 并不等于“把点云画成鸟瞰图”。它是一套从三维空间到二维规则特征图的映射，必须定义清晰的点云范围、网格大小、高度范围和通道定义。</p>
+        <p>对体素尺寸 $(v_x,v_y,v_z)$ 和最小角点 $(x_{\min},y_{\min},z_{\min})$，点 $(x,y,z)$ 的离散索引为：</p>
+        $$
+        i_x=\left\lfloor\frac{x-x_{\min}}{v_x}\right\rfloor,
+        \qquad
+        i_y=\left\lfloor\frac{y-y_{\min}}{v_y}\right\rfloor,
+        \qquad
+        i_z=\left\lfloor\frac{z-z_{\min}}{v_z}\right\rfloor
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>一致性检查</th></tr></thead>
+          <tbody>
+            <tr><td>$v_x,v_y,v_z$</td><td>三个方向的体素尺寸</td><td>训练、导出与板端必须完全一致</td></tr>
+            <tr><td>$x_{\min},y_{\min},z_{\min}$</td><td>点云裁剪范围最小角点</td><td>坐标系方向错误会导致整幅 BEV 翻转</td></tr>
+            <tr><td>$i_x,i_y,i_z$</td><td>体素网格索引</td><td>越界点必须丢弃并保持稳定顺序</td></tr>
+          </tbody>
+        </table>
+        <p>3D 检测框通常写成中心点、尺寸和朝向。必须额外记录宽、长、高的定义顺序以及 yaw 的旋转轴：</p>
+        $$
+        b=(x_c,y_c,z_c,w,l,h,\theta)
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>易错点</th></tr></thead>
+          <tbody>
+            <tr><td>$x_c,y_c,z_c$</td><td>框中心</td><td>中心与底面中心不能混用</td></tr>
+            <tr><td>$w,l,h$</td><td>宽、长、高</td><td>不同数据集的顺序可能不同</td></tr>
+            <tr><td>$\theta$</td><td>yaw 朝向角</td><td>需确认绕机体还是世界坐标 z 轴旋转</td></tr>
+          </tbody>
+        </table>
 
         <h2 id="pillars">PointPillars</h2>
         <div class="code-block"><div class="code-head"><span>TEXT / PIPELINE</span><button class="copy-code" type="button">复制</button></div><pre><code>raw points
@@ -114,6 +142,6 @@ velocity     [2, H, W]      optional</code></pre></div>
   <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">EXPLORE</p><ul><li><a href="../index.html">首页</a></li><li><a href="index.html">知识库</a></li><li><a href="../map/index.html">技术地图</a></li><li><a href="../about/index.html">关于</a></li></ul></section><section><p class="footer-label">CONNECT</p><ul><li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li><li><button type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
   <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
   <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
-  <script src="../assets/js/index-data.js?v=20261213-2" defer></script><script src="../assets/js/site.js?v=20261213-2" defer></script>
+  <script src="../assets/js/index-data.js?v=20261214-1" defer></script><script src="../assets/js/site.js?v=20261214-1" defer></script>
 </body>
 </html>

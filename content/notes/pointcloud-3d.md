@@ -11,7 +11,7 @@ aliases = ["/notes/pointcloud-3d.html"]
 series = ["目标检测"]
 externalLink = ""
 toc = true
-math = false
+math = true
 +++
 
 ## 介绍
@@ -71,6 +71,34 @@ BEV 特征图
 | BEV 特征图 | 检测头接近 2D 网络，便于多模态融合 | 构建过程可能损失细粒度结构 |
 
 BEV 不等于“把点云画成鸟瞰图”。它是一套从三维空间到二维规则特征图的映射，必须明确点云范围、网格大小、高度范围、点特征和通道定义。
+
+对体素尺寸 $(v_x,v_y,v_z)$ 和最小角点 $(x_{\min},y_{\min},z_{\min})$，点 $(x,y,z)$ 的离散索引为：
+
+$$
+i_x=\left\lfloor\frac{x-x_{\min}}{v_x}\right\rfloor,
+\qquad
+i_y=\left\lfloor\frac{y-y_{\min}}{v_y}\right\rfloor,
+\qquad
+i_z=\left\lfloor\frac{z-z_{\min}}{v_z}\right\rfloor
+$$
+
+| 符号 | 含义 | 一致性检查 |
+| --- | --- | --- |
+| $v_x,v_y,v_z$ | 三个方向的体素尺寸 | 训练、导出与板端必须完全一致 |
+| $x_{\min},y_{\min},z_{\min}$ | 点云裁剪范围最小角点 | 坐标系方向错误会导致整幅 BEV 翻转 |
+| $i_x,i_y,i_z$ | 体素网格索引 | 越界点必须丢弃并保持稳定顺序 |
+
+3D 检测框通常写成中心点、尺寸和朝向。必须额外记录宽、长、高的定义顺序以及 yaw 的旋转轴：
+
+$$
+b=(x_c,y_c,z_c,w,l,h,\theta)
+$$
+
+| 符号 | 含义 | 易错点 |
+| --- | --- | --- |
+| $x_c,y_c,z_c$ | 框中心 | 中心与底面中心不能混用 |
+| $w,l,h$ | 宽、长、高 | 不同数据集的顺序可能不同 |
+| $\theta$ | yaw 朝向角 | 需确认绕机体还是世界坐标 z 轴旋转 |
 
 ### PointPillars
 

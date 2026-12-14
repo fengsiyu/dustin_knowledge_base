@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#0d100f">
   <link rel="icon" type="image/svg+xml" href="../assets/images/mark.svg">
   <script>document.documentElement.classList.add('js');(()=>{try{const s=localStorage.getItem('aerial-notes-theme');if(s)document.documentElement.dataset.theme=s;}catch(_){}})();</script>
-  <link rel="stylesheet" href="../assets/css/site.css?v=20261213-2">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261214-1">
 </head>
 <body data-root="..">
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html" aria-current="page">飞控通信</a><a href="../archive/index.html" data-site-archive>时间轴</a><a href="../about/index.html" data-site-about>关于</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html" aria-current="page">飞控通信</a><a href="../topics/large-model.html">大模型</a><a href="../topics/sensors.html">传感器</a><a href="../archive/index.html" data-site-archive>时间轴</a><a href="../about/index.html" data-site-about>关于</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
 
   <main id="main">
     <section class="article-hero"><div class="shell">
@@ -24,7 +24,7 @@
     </div></section>
 
     <section class="article-wrap"><div class="shell article-layout">
-      <article class="article-body">
+      <article class="article-body" data-math>
         <details class="mobile-toc"><summary>本文目录 / CONTENTS</summary><ol><li><a href="#two-paths">两条通信路径</a></li><li><a href="#choose">如何选择</a></li><li><a href="#xrce">uXRCE-DDS 链路</a></li><li><a href="#frames">坐标系与时间</a></li><li><a href="#qos">QoS 与 Offboard</a></li><li><a href="#pitfalls">常见问题</a></li></ol></details>
 
         <p>PX4 原生使用 uORB 管理内部话题；ROS2 使用 DDS 作为中间件。MAVROS 与 μXRCE-DDS 都在解决“PX4 世界与 ROS2 世界如何交换数据”的问题，但走的是两套不同协议与语义层。</p>
@@ -81,6 +81,36 @@ ros2 topic echo /mavros/local_position/odom</code></pre></div>
 
         <h2 id="frames">坐标系与时间</h2>
         <p>PX4 常用 NED（北东地）与 FRD（前右下）机体坐标系；ROS / REP-103 常用 ENU（东北天）与 FLU（前左上）。MAVROS 提供了一些坐标转换，但不同 topic 的 frame_id 和语义仍需逐一确认。</p>
+        <p>若只交换水平轴并翻转竖直轴，位置从 NED 到 ENU 的映射为：</p>
+        $$
+        p_{\mathrm{ENU}}=
+        \begin{bmatrix}
+        0 & 1 & 0\\
+        1 & 0 & 0\\
+        0 & 0 & -1
+        \end{bmatrix}
+        p_{\mathrm{NED}}
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>核对方式</th></tr></thead>
+          <tbody>
+            <tr><td>$p_{\mathrm{NED}}$</td><td>北东地位置</td><td>确认 z 向下为正</td></tr>
+            <tr><td>$p_{\mathrm{ENU}}$</td><td>东北天位置</td><td>确认 x 向东、y 向北、z 向上</td></tr>
+            <tr><td>旋转矩阵</td><td>NED→ENU 的轴交换</td><td>左右手方向与 topic 约定必须一致</td></tr>
+          </tbody>
+        </table>
+        <p>方位角同样不能只改符号，还要考虑参考零方向。若两侧零方向分别沿北轴与东轴，可按下面的关系核对：</p>
+        $$
+        \psi_{\mathrm{ENU}}=\frac{\pi}{2}-\psi_{\mathrm{NED}}
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>常见错误</th></tr></thead>
+          <tbody>
+            <tr><td>$\psi_{\mathrm{NED}}$</td><td>NED 下的 yaw</td><td>顺时针为正</td></tr>
+            <tr><td>$\psi_{\mathrm{ENU}}$</td><td>ENU 下的 yaw</td><td>逆时针为正</td></tr>
+            <tr><td>$\pi/2$</td><td>北轴到东轴的基准差</td><td>忽略后会稳定偏转 90°</td></tr>
+          </tbody>
+        </table>
         <table class="data-table">
           <thead><tr><th>对象</th><th>典型约定</th><th>易错点</th></tr></thead>
           <tbody>
@@ -131,6 +161,6 @@ sensor_qos = QoSProfile(
   <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">EXPLORE</p><ul><li><a href="../index.html">首页</a></li><li><a href="index.html">知识库</a></li><li><a href="../map/index.html">技术地图</a></li><li><a href="../about/index.html">关于</a></li></ul></section><section><p class="footer-label">CONNECT</p><ul><li><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li><li><button type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
   <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
   <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
-  <script src="../assets/js/index-data.js?v=20261213-2" defer></script><script src="../assets/js/site.js?v=20261213-2" defer></script>
+  <script src="../assets/js/index-data.js?v=20261214-1" defer></script><script src="../assets/js/site.js?v=20261214-1" defer></script>
 </body>
 </html>

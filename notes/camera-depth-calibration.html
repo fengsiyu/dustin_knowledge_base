@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>单目与双目相机：成像模型、标定与深度计算 / AERIAL PERCEPTION</title>
+  <meta name="description" content="无人机视觉传感器相机基础：针孔投影、内参外参、畸变、双目基线、视差深度、同步与标定验证。">
+  <meta name="theme-color" content="#0d100f">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/mark.svg">
+  <script>document.documentElement.classList.add('js');(()=>{try{const s=localStorage.getItem('aerial-notes-theme');if(s)document.documentElement.dataset.theme=s;}catch(_){}})();</script>
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261214-1">
+</head>
+<body data-root="..">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="../index.html" aria-label="Aerial Perception 首页"><img src="../assets/images/mark.svg" alt=""><span class="brand-copy"><strong>AERIAL / PERCEPTION</strong><small>DRONE VISION · EDGE AI</small></span></a><nav class="primary-nav" data-nav aria-label="主导航"><a href="../index.html">首页</a><a href="../topics/detection.html">目标检测</a><a href="../topics/tracking.html">目标跟踪</a><a href="../topics/deployment.html">边缘部署</a><a href="../topics/ros2.html">ROS2</a><a href="../topics/flight-control.html">飞控通信</a><a href="../topics/large-model.html">大模型</a><a href="../topics/sensors.html" aria-current="page">传感器</a><a href="../archive/index.html" data-site-archive>时间轴</a><a href="../about/index.html" data-site-about>关于</a></nav><div class="header-actions"><button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-button" type="button" data-theme-toggle aria-label="切换主题"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+
+  <main id="main">
+    <section class="article-hero"><div class="shell">
+      <nav class="breadcrumbs" aria-label="面包屑"><a href="../index.html">首页</a><span>/</span><a href="../topics/sensors.html">传感器</a><span>/</span><span>Camera / Stereo</span></nav>
+      <p class="eyebrow">SENSORS / MONOCULAR &amp; STEREO</p>
+      <h1>单目与双目相机：<br>成像模型、标定与深度计算</h1>
+      <p class="article-lead">相机不只是“把画面送进模型”。焦距、像元、快门、基线与同步共同决定图像能否测距、能否在运动平台上保持稳定，以及算法看到的世界是否和标定文件一致。</p>
+      <div class="article-meta"><span>2026.12.14</span><span>12 MIN READ</span><span>Camera</span><span>Stereo</span><span>Calibration</span></div>
+    </div></section>
+
+    <section class="article-wrap"><div class="shell article-layout">
+      <article class="article-body" data-math>
+        <details class="mobile-toc"><summary>本文目录 / CONTENTS</summary><ol><li><a href="#scope">问题边界</a></li><li><a href="#pinhole">单目成像模型</a></li><li><a href="#distortion">畸变与标定</a></li><li><a href="#stereo">双目深度</a></li><li><a href="#sync">同步与运动约束</a></li><li><a href="#config">关键配置</a></li><li><a href="#workflow">实施步骤</a></li><li><a href="#troubleshoot">验证与排障</a></li></ol></details>
+
+        <p>相机是无人机最常用、也最容易被低估的传感器。分辨率、焦距、像元尺寸、快门方式、曝光时间和安装基线，会共同决定图像能看到什么、能测多准，以及算法在运动平台上是否还能稳定工作。</p>
+        <p>本文从针孔成像和双目三角测量出发，说明单目相机的尺度缺失、双目深度误差的来源、相机标定与同步方法，并给出一套可以在机载平台上执行的参数核验流程。</p>
+
+        <h2 id="scope">问题边界</h2>
+        <h3>适用场景</h3>
+        <ul>
+          <li>为 YOLO、跟踪、视觉定位和 VLM 关键帧提供稳定图像输入。</li>
+          <li>在近距离避障、目标测距、降落引导和吊舱目标定位中使用单目或双目相机。</li>
+          <li>对现有相机做内参、畸变、双目外参和硬件同步复核。</li>
+        </ul>
+        <h3>运行环境</h3>
+        <ul>
+          <li>相机接口可以是 USB3、GigE、MIPI CSI-2 或工业相机采集卡。</li>
+          <li>计算平台包括 Jetson、RK3588、Ascend 310P / 310B 与 x86 GPU。</li>
+          <li>ROS2 侧通常发布 <code>sensor_msgs/msg/Image</code>、<code>sensor_msgs/msg/CameraInfo</code> 和 <code>sensor_msgs/msg/Imu</code>。</li>
+        </ul>
+        <table class="data-table">
+          <thead><tr><th>项目</th><th>本文约定</th></tr></thead>
+          <tbody>
+            <tr><td>输入</td><td>原始图像、相机内参、畸变系数、双目外参、曝光与时间戳</td></tr>
+            <tr><td>输出</td><td>去畸变图像、像素坐标、归一化视线、双目深度图或目标三维点</td></tr>
+            <tr><td>标定目标</td><td>重投影误差可解释；双目极线对齐；时间戳来源明确</td></tr>
+            <tr><td>评价指标</td><td>重投影 RMS、视差误差、深度误差、同步偏差、帧率与图像延迟</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="pinhole">技术方案</h2>
+        <h3>单目成像模型</h3>
+        <p>针孔模型把三维点投影到像素平面。世界点先通过外参变换到相机坐标系，再由内参矩阵映射到像素坐标：</p>
+        $$
+        s\begin{bmatrix}u\\v\\1\end{bmatrix}
+        =K\begin{bmatrix}R &amp; t\end{bmatrix}
+        \begin{bmatrix}X_w\\Y_w\\Z_w\\1\end{bmatrix},
+        \qquad
+        K=\begin{bmatrix}f_x&amp;0&amp;c_x\\0&amp;f_y&amp;c_y\\0&amp;0&amp;1\end{bmatrix}
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>工程影响</th></tr></thead>
+          <tbody>
+            <tr><td>$u,v$</td><td>像素坐标</td><td>必须明确原点在左上角还是图像中心</td></tr>
+            <tr><td>$f_x,f_y$</td><td>以像素为单位的焦距</td><td>决定视场角与像素角分辨率</td></tr>
+            <tr><td>$c_x,c_y$</td><td>主点</td><td>装配偏差会让主点偏离几何中心</td></tr>
+            <tr><td>$R,t$</td><td>相机相对世界系的外参</td><td>与云台角、机体姿态和时间同步强相关</td></tr>
+            <tr><td>$s$</td><td>投影尺度因子</td><td>单目图像本身无法唯一恢复绝对尺度</td></tr>
+          </tbody>
+        </table>
+        <p>在固定分辨率下，水平与垂直视场角近似为：</p>
+        $$
+        \mathrm{FOV}_h=2\arctan\left(\frac{W}{2f_x}\right),
+        \qquad
+        \mathrm{FOV}_v=2\arctan\left(\frac{H}{2f_y}\right)
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>注意事项</th></tr></thead>
+          <tbody>
+            <tr><td>$W,H$</td><td>图像宽高</td><td>必须与标定时分辨率完全一致</td></tr>
+            <tr><td>$f_x,f_y$</td><td>像素焦距</td><td>裁剪、缩放和 binning 后需要重新标定或换算</td></tr>
+            <tr><td>$\mathrm{FOV}_h,\mathrm{FOV}_v$</td><td>水平、垂直视场角</td><td>不要用镜头标称焦距直接代替像素焦距</td></tr>
+          </tbody>
+        </table>
+        <figure class="article-figure"><img src="../assets/images/sensor-depth-geometry.svg" alt="单目针孔投影与双目三角测量原理"><figcaption>图 1：左为针孔投影与焦距关系，右为双目基线、视差和深度误差传递。</figcaption></figure>
+
+        <h3>镜头畸变与标定</h3>
+        <p>广角镜头通常同时存在径向畸变和切向畸变。归一化坐标 $(x,y)$ 经过畸变后得到 $(x_d,y_d)$：</p>
+        $$
+        \begin{aligned}
+        r^2&amp;=x^2+y^2,\\
+        x_d&amp;=x(1+k_1r^2+k_2r^4+k_3r^6)+2p_1xy+p_2(r^2+2x^2),\\
+        y_d&amp;=y(1+k_1r^2+k_2r^4+k_3r^6)+p_1(r^2+2y^2)+2p_2xy
+        \end{aligned}
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>标定检查</th></tr></thead>
+          <tbody>
+            <tr><td>$k_1,k_2,k_3$</td><td>径向畸变系数</td><td>边缘直线是否仍保持直线</td></tr>
+            <tr><td>$p_1,p_2$</td><td>切向畸变系数</td><td>镜头与传感器是否平行安装</td></tr>
+            <tr><td>$r$</td><td>归一化像点到主点的半径</td><td>画面边缘误差通常更明显</td></tr>
+            <tr><td>$x_d,y_d$</td><td>畸变后的归一化坐标</td><td>去畸变后应与内参矩阵一致</td></tr>
+          </tbody>
+        </table>
+        <p>标定板覆盖范围应接近真实工作视场。只使用画面中央的小棋盘格，往往会在边缘留下明显残差。变焦镜头、自动对焦镜头和更换滤镜后都不能沿用旧内参。</p>
+        <div class="mermaid-block">
+          <div class="mermaid-head"><span>DIAGRAM · CAMERA CALIBRATION</span><button class="expand-mermaid" type="button">放大查看</button></div>
+          <div class="mermaid-canvas">
+            <pre class="mermaid">flowchart LR
+  A["Raw image"] --> B["Detect calibration targets"]
+  B --> C["Estimate K and distortion"]
+  C --> D["Stereo extrinsics"]
+  D --> E["Rectify and verify epipolar lines"]
+  E --> F["Publish CameraInfo"]
+  F --> G["Detection / depth / tracking"]</pre>
+          </div>
+        </div>
+
+        <h3>单目尺度与双目深度</h3>
+        <p>单目相机可以恢复视线方向，但不能仅凭一帧图像恢复绝对距离。若已知目标物理高度 $H_o$、成像高度 $h_p$ 和像素焦距 $f_y$，可以得到估计距离：</p>
+        $$
+        Z=\frac{f_yH_o}{h_p}
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>误差来源</th></tr></thead>
+          <tbody>
+            <tr><td>$H_o$</td><td>目标真实高度</td><td>类别变化和姿态变化会破坏假设</td></tr>
+            <tr><td>$h_p$</td><td>目标在图像中的像素高度</td><td>分割边缘、遮挡和运动模糊会引入误差</td></tr>
+            <tr><td>$f_y$</td><td>垂直像素焦距</td><td>缩放后未同步换算会系统性偏大或偏小</td></tr>
+            <tr><td>$Z$</td><td>估计距离</td><td>只适用于已知尺度目标，不应代替通用测距</td></tr>
+          </tbody>
+        </table>
+        <p>双目相机通过固定基线获得尺度。完成极线校正后，同一点在左右图像的横坐标差为视差：</p>
+        $$
+        Z=\frac{fB}{d},\qquad d=x_l-x_r
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>工程影响</th></tr></thead>
+          <tbody>
+            <tr><td>$f$</td><td>校正后的像素焦距</td><td>左右相机焦距应一致或已重采样</td></tr>
+            <tr><td>$B$</td><td>双目基线</td><td>基线越大，远距离误差越小，但近距盲区越大</td></tr>
+            <tr><td>$d$</td><td>视差</td><td>亚像素匹配精度直接决定深度质量</td></tr>
+            <tr><td>$Z$</td><td>目标深度</td><td>近距离精度高，远距离误差快速增大</td></tr>
+          </tbody>
+        </table>
+        <p>深度误差会随距离平方增长：</p>
+        $$
+        \sigma_Z\approx\frac{Z^2}{fB}\sigma_d
+        $$
+        <table class="data-table math-symbols">
+          <thead><tr><th>符号</th><th>含义</th><th>参数选择</th></tr></thead>
+          <tbody>
+            <tr><td>$\sigma_d$</td><td>视差标准差</td><td>受纹理、曝光、匹配算法和标定误差影响</td></tr>
+            <tr><td>$\sigma_Z$</td><td>深度标准差</td><td>可用于反推指定距离下的精度预算</td></tr>
+            <tr><td>$Z$</td><td>观测距离</td><td>远距场景需要更长基线或主动纹理</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="sync">同步、曝光与运动约束</h3>
+        <ul>
+          <li>双目必须使用硬件触发或同一时钟源，滚动快门会让左右图像在快速运动时产生不同的行曝光时间。</li>
+          <li>相机与 IMU、激光雷达和云台之间应统一时间基准，优先使用 PPS、PTP 或触发计数。</li>
+          <li>室外高动态场景要避免自动曝光相互振荡；双目相机应锁定曝光或采用同步曝光控制。</li>
+          <li>快门时间过长会产生拖影；快门过短则会增加噪声。</li>
+          <li>相机安装外参必须包含平移和旋转；云台转动后不能继续使用固定外参。</li>
+        </ul>
+
+        <h2 id="config">关键配置</h2>
+        <table class="data-table">
+          <thead><tr><th>参数</th><th>示例</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>width</code> / <code>height</code></td><td><code>1920 × 1080</code></td><td>训练、标定和部署必须使用同一分辨率</td></tr>
+            <tr><td><code>fps</code></td><td><code>30</code></td><td>与曝光时间、带宽和推理频率共同约束</td></tr>
+            <tr><td><code>pixel_size</code></td><td><code>3.45 µm</code></td><td>用于估算像元角分辨率与低照度性能</td></tr>
+            <tr><td><code>focal_length</code></td><td><code>8 mm</code></td><td>镜头标称值，不能代替像素焦距</td></tr>
+            <tr><td><code>baseline</code></td><td><code>120 mm</code></td><td>双目基线，需同时评估近距盲区与远距误差</td></tr>
+            <tr><td><code>trigger</code></td><td><code>hardware</code></td><td>双目优先硬件同步，避免软件延时抖动</td></tr>
+            <tr><td><code>rectify</code></td><td><code>true</code></td><td>双目运行前完成极线校正</td></tr>
+            <tr><td><code>timestamp_source</code></td><td><code>driver monotonic</code></td><td>记录采集时刻而不是推理完成时刻</td></tr>
+          </tbody>
+        </table>
+        <div class="code-block"><div class="code-head"><span>YAML / CAMERA CONFIG</span><button class="copy-code" type="button">复制</button></div><pre><code>camera:
+  width: 1920
+  height: 1080
+  fps: 30
+  exposure_us: 6000
+  gain: 2.0
+  trigger: hardware
+stereo:
+  baseline_m: 0.12
+  rectify: true
+  min_depth_m: 0.5
+  max_depth_m: 30.0</code></pre></div>
+
+        <h2 id="workflow">实施步骤</h2>
+        <ul class="check-list">
+          <li><strong>固定输入契约：</strong>降分辨率、binning、裁剪和翻转必须固化成配置，并记录与标定的对应关系。</li>
+          <li><strong>采集标定数据：</strong>覆盖画面中心和边缘、不同距离、不同倾斜角度，保留原始图像和标定板检测结果。</li>
+          <li><strong>检查重投影误差：</strong>分别查看左右相机 RMS、边缘区域残差和双目极线误差，不只看一个总体数值。</li>
+          <li><strong>验证深度：</strong>在 1 m、3 m、5 m、10 m 等距离放置已知尺寸靶标，统计中心与边缘区域的深度偏差。</li>
+          <li><strong>检查同步：</strong>让高频闪烁源或运动靶标同时进入左右画面，确认帧号和曝光时刻一致。</li>
+          <li><strong>接入链路：</strong>发布图像、<code>CameraInfo</code> 和时间戳，检查下游节点的坐标系与队列延迟。</li>
+        </ul>
+        <div class="code-block"><div class="code-head"><span>PYTHON / STEREO DEPTH</span><button class="copy-code" type="button">复制</button></div><pre><code>def depth_from_disparity(disparity_px, fx_px, baseline_m):
+    if disparity_px &lt;= 0.0:
+        return float("inf")
+    return fx_px * baseline_m / disparity_px
+
+
+def depth_sigma(z_m, fx_px, baseline_m, disparity_sigma_px=0.2):
+    return z_m * z_m * disparity_sigma_px / (fx_px * baseline_m)</code></pre></div>
+
+        <h2 id="troubleshoot">验证与排障</h2>
+        <table class="data-table">
+          <thead><tr><th>现象</th><th>可能原因</th><th>检查与修复</th></tr></thead>
+          <tbody>
+            <tr><td>图像边缘弯曲</td><td>畸变模型缺失或标定覆盖不足</td><td>改用完整畸变模型，扩大标定板覆盖范围</td></tr>
+            <tr><td>双目极线不水平</td><td>外参错误、图像翻转或时间不同步</td><td>检查 rectify 流程、帧号与硬件触发</td></tr>
+            <tr><td>近处深度空洞多</td><td>基线过长、纹理不足、曝光不同步</td><td>缩短基线、补光或改用主动纹理</td></tr>
+            <tr><td>远处深度抖动大</td><td>视差接近零、基线不足</td><td>限制有效量程，结合激光测距或其他传感器</td></tr>
+            <tr><td>白天正常、夜间模糊</td><td>曝光时间过长或增益过高</td><td>限制快门、增加照明或改用近红外相机</td></tr>
+            <tr><td>标定 RMS 低但定位不准</td><td>标定板只覆盖中心或外参坐标方向错误</td><td>分区残差、坐标系和实际安装尺寸复核</td></tr>
+            <tr><td>检测框随时间漂移</td><td>时间戳延迟、云台角未同步</td><td>对齐采集、姿态与云台消息时间基准</td></tr>
+          </tbody>
+        </table>
+        <div class="article-footer"><p><strong>一句话总结：</strong>单目相机的核心限制是尺度不可观测，双目相机的核心限制是视差误差随距离平方放大。先固定分辨率、曝光、同步和坐标系，再讨论算法精度。</p><div><span class="tag">相机</span><span class="tag">双目</span><span class="tag">标定</span><span class="tag">深度</span></div></div>
+        <nav class="article-nav" aria-label="文章导航"><a href="llm-vlm-uav.html"><small>← PREVIOUS / LARGE MODEL</small><strong>Qwen2.5-VL 视觉语言模型</strong></a><a href="eo-ir-laser-pod.html"><small>NEXT / EO-IR POD</small><strong>双光与三光吊舱 →</strong></a></nav>
+      </article>
+      <aside class="toc" aria-label="本文目录"><p>CONTENTS</p><ol><li><a href="#scope">问题边界</a></li><li><a href="#pinhole">单目成像模型</a></li><li><a href="#distortion">畸变与标定</a></li><li><a href="#stereo">双目深度</a></li><li><a href="#sync">同步与运动约束</a></li><li><a href="#config">关键配置</a></li><li><a href="#workflow">实施步骤</a></li><li><a href="#troubleshoot">验证与排障</a></li></ol></aside>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-grid"><section><p class="eyebrow">AERIAL PERCEPTION / NOTES</p><h2>把每次调通，写成下一次的地图。</h2><p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。</p></section><section><p class="footer-label">BOARDS</p><ul><li><a href="../topics/detection.html">目标检测</a></li><li><a href="../topics/tracking.html">目标跟踪</a></li><li><a href="../topics/deployment.html">边缘部署</a></li><li><a href="../topics/ros2.html">ROS2 中间件</a></li><li><a href="../topics/flight-control.html">飞控与通信</a></li><li><a href="../topics/large-model.html">大模型</a></li><li><a href="../topics/sensors.html">传感器</a></li></ul></section></div><div class="shell footer-bottom"><span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span><span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span></div></footer>
+  <dialog class="site-dialog" id="siteSearch" aria-labelledby="siteSearchTitle"><div class="dialog-head"><h2 id="siteSearchTitle">SEARCH / 站内搜索</h2><button class="dialog-close" type="button" data-search-close>ESC ×</button></div><label class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="siteSearchInput" type="search" placeholder="搜索标题、标签或内容方向…" autocomplete="off"></label><p class="search-hint" id="siteSearchHint">输入关键词，或直接选择最近条目</p><div class="search-results" id="siteSearchResults"></div></dialog>
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+  <script src="../assets/js/index-data.js?v=20261214-1" defer></script><script src="../assets/js/site.js?v=20261214-1" defer></script>
+</body>
+</html>

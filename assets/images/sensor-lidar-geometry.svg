@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">扫描式激光雷达与面阵激光原理</title>
+  <desc id="desc">左侧为旋转扫描激光雷达形成点云，右侧为面阵激光一次照亮整个视场。</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26332c" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="flash" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#e8b35e" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#e8b35e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="460" fill="#0c110e"/>
+  <rect width="1200" height="460" fill="url(#grid)" opacity=".65"/>
+  <g font-family="Manrope, Noto Sans SC, sans-serif">
+    <text x="52" y="45" fill="#e8b35e" font-size="14" font-weight="700" letter-spacing="2">A / SCANNING LIDAR</text>
+    <text x="632" y="45" fill="#77ccd7" font-size="14" font-weight="700" letter-spacing="2">B / FLASH AREA-ARRAY LIDAR</text>
+    <path d="M592 68V412" stroke="#303a33"/>
+
+    <g transform="translate(64 95)">
+      <circle cx="155" cy="175" r="68" fill="#151a17" stroke="#77ccd7" stroke-width="2"/>
+      <circle cx="155" cy="175" r="30" fill="#101512" stroke="#e8b35e" stroke-width="2"/>
+      <circle cx="155" cy="175" r="7" fill="#e8b35e"/>
+      <path d="M155 175L368 44M155 175L430 102M155 175L448 175M155 175L430 248M155 175L368 306" stroke="#e8b35e" stroke-width="1.4" opacity=".8"/>
+      <path d="M155 175A112 112 0 0 1 267 175" fill="none" stroke="#77ccd7" stroke-width="1.5" stroke-dasharray="6 7"/>
+      <text x="204" y="151" fill="#77ccd7" font-size="12">旋转扫描</text>
+      <text x="126" y="275" fill="#9aa39b" font-size="13">单束 / 多束发射</text>
+      <text x="72" y="330" fill="#f1eee5" font-size="14">Nₚ = Nₕ · Nᵥ · fₛ</text>
+      <text x="72" y="355" fill="#9aa39b" font-size="12">点数率 = 水平线数 × 垂直线数 × 帧率</text>
+    </g>
+
+    <g transform="translate(644 95)">
+      <rect x="24" y="112" width="150" height="130" rx="8" fill="#151a17" stroke="#77ccd7" stroke-width="2"/>
+      <g fill="#e8b35e">
+        <circle cx="48" cy="136" r="3"/><circle cx="76" cy="136" r="3"/><circle cx="104" cy="136" r="3"/><circle cx="132" cy="136" r="3"/><circle cx="160" cy="136" r="3"/>
+        <circle cx="48" cy="164" r="3"/><circle cx="76" cy="164" r="3"/><circle cx="104" cy="164" r="3"/><circle cx="132" cy="164" r="3"/><circle cx="160" cy="164" r="3"/>
+        <circle cx="48" cy="192" r="3"/><circle cx="76" cy="192" r="3"/><circle cx="104" cy="192" r="3"/><circle cx="132" cy="192" r="3"/><circle cx="160" cy="192" r="3"/>
+        <circle cx="48" cy="220" r="3"/><circle cx="76" cy="220" r="3"/><circle cx="104" cy="220" r="3"/><circle cx="132" cy="220" r="3"/><circle cx="160" cy="220" r="3"/>
+      </g>
+      <path d="M99 177L382 52M99 177L428 112M99 177L440 177M99 177L428 242M99 177L382 302" stroke="#77ccd7" stroke-width="1.4"/>
+      <circle cx="388" cy="177" r="76" fill="url(#flash)"/>
+      <text x="16" y="281" fill="#9aa39b" font-size="13">面阵发射器</text>
+      <text x="312" y="330" fill="#f1eee5" font-size="14">一次曝光 → 深度图</text>
+      <text x="276" y="355" fill="#9aa39b" font-size="12">无机械扫描，帧率与可靠性更高</text>
+    </g>
+
+    <text x="52" y="421" fill="#9aa39b" font-size="12">共同基础：R = cΔt/2　　横向点间距 ≈ RΔθ　　距离越远，角度误差造成的空间误差越大</text>
+  </g>
+</svg>

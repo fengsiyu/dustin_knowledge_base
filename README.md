@@ -2,22 +2,25 @@
 
 一个面向无人机视觉感知与边缘 AI 部署的纯静态个人知识库。
 
-五个一级板块：
+七个一级板块：
 
 1. **目标检测**：常用检测模型、模型训练、算法实践与新算法学习
 2. **目标跟踪**：常用跟踪算法、跟踪模型与训练、算法实践与新算法学习
 3. **模型边缘端部署**：Jetson、RK3588、华为昇腾 310P、昇腾 310B 的经验和坑
 4. **无人机中间件 ROS2**：节点、DDS、QoS、launch、传感器与机载系统集成
 5. **飞控与通信**：PX4、飞控与智控通信、MAVLink、MAVROS2、μXRCE-DDS 与无人机链路
+6. **大模型**：Transformer、视觉语言模型、开放词汇感知、LoRA、量化与边缘推理
+7. **传感器**：单目 / 双目相机、双光与三光吊舱、激光雷达、面阵激光、标定与时间同步
 
 ## 特点
 
 - 纯 HTML / CSS / JavaScript，静态部署无需运行时构建
-- 全站提供“博客 / 学习系列 / 时间轴”三入口，五个板块内部也可快速切换
-- 全站总时间轴与五个板块独立时间轴，按日期回看技术博客与实践记录
+- 全站提供“博客 / 学习系列 / 时间轴”三入口，七个板块内部也可快速切换
+- 全站总时间轴与七个板块独立时间轴，按日期回看技术博客与实践记录
 - WebGL2 Digital Glitch 深色 / 亮色切换，支持主题持久化与 CSS 降级
 - 首页 Lathe 蓝图无人机：逐笔绘图、悬停显露、全屏起飞、鼠标跟随与旋翼光带
 - Prism 代码语法高亮、行号与复制，兼容 Python、C/C++、Shell、YAML、JSON、TOML 等文章代码
+- 本地 KaTeX 数学公式渲染，独立公式使用边框式公式框并配符号说明表，不依赖 CDN
 - Mermaid 图表按需加载、明暗主题自适应、移动端滚动与“放大查看”
 - 站内搜索、分类筛选、文章目录、代码复制
 - 响应式布局，支持桌面与移动端
@@ -104,7 +107,11 @@ git push -u origin main
 │   ├── yolo-training.html
 │   ├── mot-tracking.html
 │   ├── pointcloud-3d.html
-│   └── ros2-px4.html
+│   ├── ros2-px4.html
+│   ├── llm-vlm-uav.html
+│   ├── camera-depth-calibration.html
+│   ├── eo-ir-laser-pod.html
+│   └── lidar-area-array.html
 ├── series/
 │   └── index.html              # 学习系列总览
 ├── archive/
@@ -114,7 +121,9 @@ git push -u origin main
 │   ├── tracking.html           # 目标跟踪板块
 │   ├── deployment.html         # 模型边缘端部署板块
 │   ├── ros2.html               # ROS2 中间件板块
-│   └── flight-control.html     # 飞控与通信板块
+│   ├── flight-control.html     # 飞控与通信板块
+│   ├── large-model.html        # 大模型板块
+│   └── sensors.html            # 传感器板块
 ├── content/
 │   ├── notes/                  # Hugo Markdown 笔记源
 │   ├── series/                 # Hugo Markdown 学习系列源
@@ -130,13 +139,16 @@ git push -u origin main
 │   ├── js/lathe.bundle.js      # 已构建的首页无人机动画包
 │   ├── js/article.bundle.js    # 已构建的 Prism 语法高亮包
 │   ├── js/mermaid.bundle.js    # 已构建的 Mermaid 图表包（按需加载）
+│   ├── js/math.bundle.js       # 已构建的 KaTeX 公式包（按需加载）
 │   ├── js/ink/                 # WebGL2 / 截图 / 过渡源码
 │   ├── js/hero/                # 蓝图、GLB 与飞行交互源码
 │   ├── js/article/             # 代码高亮与行号增强源码
 │   ├── js/mermaid/             # 图表渲染、主题适配与放大预览源码
+│   ├── js/math/                # KaTeX 公式渲染源码
 │   ├── hero/lathe/             # 无人机 GLB、蓝图数据与 SDF 纹理
-│   └── images/mark.svg
-├── package.json                # three、gsap、html2canvas、esbuild
+│   ├── images/mark.svg
+│   └── images/sensor-*.svg      # 传感器原理图
+├── package.json                # three、gsap、html2canvas、katex、esbuild
 ├── package-lock.json
 ├── .github/workflows/pages.yml
 └── 404.html
