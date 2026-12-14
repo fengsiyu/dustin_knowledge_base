@@ -2189,6 +2189,65 @@ body.lathe-flight-open .site-header [data-theme-toggle] {
   padding-bottom: clamp(32px, 4vw, 48px);
 }
 
+.board-visual-section {
+  padding-top: clamp(24px, 4vw, 40px);
+}
+
+.board-visual {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.board-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+}
+
+.board-visual figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.board-visual figcaption span:last-child {
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.board-visual .board-image-light {
+  display: none;
+}
+
+html[data-theme="light"] .board-visual .board-image-dark {
+  display: none;
+}
+
+html[data-theme="light"] .board-visual .board-image-light {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .board-visual figcaption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
 .board-lanes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

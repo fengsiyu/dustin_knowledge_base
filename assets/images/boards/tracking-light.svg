@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="tracking-art-title tracking-art-desc">
+  <title id="tracking-art-title">目标跟踪：连续轨迹、预测框与数据关联</title>
+  <desc id="tracking-art-desc">多个目标随时间移动形成连续轨迹，卡尔曼预测与检测框通过代价矩阵完成关联，保持稳定 ID。</desc>
+  <style>
+    .bv-bg{fill:#fbf8f1}
+    .bv-grid{fill:none;stroke:#d2c9ba;stroke-width:1;opacity:.4}
+    .bv-ink{fill:none;stroke:#161a17;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .bv-ink-thin{fill:none;stroke:#161a17;stroke-width:1;opacity:.45}
+    .bv-dim{fill:none;stroke:#606861;stroke-width:1.2;opacity:.58;stroke-linecap:round;stroke-linejoin:round}
+    .bv-line{fill:none;stroke:#b8ad9b;stroke-width:1.2}
+    .bv-accent{fill:none;stroke:#986414;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-accent-thin{fill:none;stroke:#986414;stroke-width:1;opacity:.48}
+    .bv-cool{fill:none;stroke:#1d7180;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-cool-thin{fill:none;stroke:#1d7180;stroke-width:1;opacity:.48}
+    .bv-red{fill:none;stroke:#a74431;stroke-width:1.5;stroke-linecap:round}
+    .bv-fill-accent{fill:#986414}
+    .bv-fill-accent-soft{fill:rgba(152,100,20,.11)}
+    .bv-fill-cool{fill:#1d7180}
+    .bv-fill-cool-soft{fill:rgba(29,113,128,.09)}
+    .bv-fill-ink{fill:#161a17}
+    .bv-fill-muted{fill:#606861}
+    .bv-fill-panel{fill:#eee8dc}
+    .bv-fill-surface{fill:#fbf8f1}
+    .bv-fill-deep{fill:#f3efe6}
+    .bv-dash{stroke-dasharray:6 7}
+    .bv-dash-tight{stroke-dasharray:3 5}
+    .bv-label{fill:#606861;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-accent{fill:#986414;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-cool{fill:#1d7180;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-micro{fill:#8b938c;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:11px;letter-spacing:1px}
+    .bv-title{fill:#161a17;stroke:none;font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;font-size:25px;font-weight:700}
+    .bv-index{fill:#986414;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:46px;font-weight:500;letter-spacing:-2px}
+  </style>
+  <rect class="bv-bg" width="1200" height="440"/>
+  <g class="bv-grid"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M80 0V440M160 0V440M240 0V440M320 0V440M400 0V440M480 0V440M560 0V440M640 0V440M720 0V440M800 0V440M880 0V440M960 0V440M1040 0V440M1120 0V440"/></g>
+  <text x="42" y="42" class="bv-label">TRACKING / PERSISTENT IDENTITY</text>
+  <text x="1158" y="42" text-anchor="end" class="bv-micro">PREDICT · ASSOCIATE · UPDATE</text>
+  <rect x="48" y="82" width="612" height="302" rx="4" class="bv-fill-deep"/>
+  <rect x="48" y="82" width="612" height="302" rx="4" class="bv-line"/>
+  <g class="bv-grid"><path d="M98 126V350M178 112V356M258 102V362M338 98V366M418 110V356M498 106V354M578 120V348"/></g>
+  <g class="bv-accent bv-dash"><path d="M108 314C206 274 290 228 384 248C470 266 532 188 620 146"/></g>
+  <path d="M612 140L626 148L609 153" class="bv-accent"/>
+  <g class="bv-cool bv-dash"><path d="M116 166C206 132 292 212 386 196C478 180 548 278 622 304"/></g>
+  <path d="M614 308L628 301L624 316" class="bv-cool"/>
+  <g class="bv-dim bv-dash-tight"><path d="M128 248C224 204 314 290 410 318C492 342 560 332 618 242"/></g>
+  <g class="bv-accent-thin"><rect x="136" y="294" width="34" height="46"/><rect x="286" y="220" width="38" height="50"/><rect x="466" y="202" width="40" height="56"/></g>
+  <g class="bv-accent"><rect x="576" y="128" width="48" height="62" rx="2"/><path d="M576 142V128H590M610 128H624V142M624 176V190H610M590 190H576V176"/></g>
+  <rect x="576" y="106" width="59" height="18" class="bv-fill-deep"/>
+  <text x="583" y="119" class="bv-label-accent">ID 07</text>
+  <g class="bv-cool-thin"><rect x="144" y="150" width="34" height="42"/><rect x="286" y="176" width="36" height="46"/><rect x="468" y="272" width="42" height="54"/></g>
+  <g class="bv-cool"><rect x="580" y="276" width="48" height="58" rx="2"/><path d="M580 290V276H594M614 276H628V290M628 320V334H614M594 334H580V320"/></g>
+  <ellipse cx="602" cy="306" rx="42" ry="50" class="bv-accent bv-dash-tight"/>
+  <path d="M602 246V366M550 306H654" class="bv-dim"/>
+  <circle cx="602" cy="306" r="4" class="bv-fill-accent"/>
+  <rect x="580" y="254" width="58" height="18" class="bv-fill-deep"/>
+  <text x="587" y="267" class="bv-label-cool">ID 12</text>
+  <circle cx="154" cy="317" r="4" class="bv-fill-accent"/>
+  <circle cx="306" cy="245" r="4" class="bv-fill-accent"/>
+  <circle cx="486" cy="230" r="4" class="bv-fill-accent"/>
+  <circle cx="162" cy="171" r="4" class="bv-fill-cool"/>
+  <circle cx="304" cy="199" r="4" class="bv-fill-cool"/>
+  <circle cx="489" cy="299" r="4" class="bv-fill-cool"/>
+  <rect x="64" y="96" width="100" height="22" rx="2" class="bv-fill-cool-soft"/>
+  <text x="73" y="111" class="bv-label-cool">TRACK FIELD</text>
+  <path d="M686 232H738" class="bv-ink"/>
+  <path d="M727 223L740 232L727 241" class="bv-accent"/>
+  <rect x="760" y="82" width="392" height="302" rx="4" class="bv-fill-panel"/>
+  <rect x="760" y="82" width="392" height="302" rx="4" class="bv-line"/>
+  <text x="784" y="112" class="bv-micro">DATA ASSOCIATION / IoU + MOTION</text>
+  <g class="bv-micro"><text x="808" y="140">D1</text><text x="850" y="140">D2</text><text x="892" y="140">D3</text><text x="934" y="140">D4</text><text x="784" y="166">T1</text><text x="784" y="208">T2</text><text x="784" y="250">T3</text><text x="784" y="292">T4</text></g>
+  <g class="bv-line"><rect x="802" y="148" width="34" height="34"/><rect x="836" y="148" width="34" height="34"/><rect x="870" y="148" width="34" height="34"/><rect x="904" y="148" width="34" height="34"/><rect x="802" y="182" width="34" height="34"/><rect x="836" y="182" width="34" height="34"/><rect x="870" y="182" width="34" height="34"/><rect x="904" y="182" width="34" height="34"/><rect x="802" y="216" width="34" height="34"/><rect x="836" y="216" width="34" height="34"/><rect x="870" y="216" width="34" height="34"/><rect x="904" y="216" width="34" height="34"/><rect x="802" y="250" width="34" height="34"/><rect x="836" y="250" width="34" height="34"/><rect x="870" y="250" width="34" height="34"/><rect x="904" y="250" width="34" height="34"/></g>
+  <rect x="836" y="148" width="34" height="34" class="bv-fill-accent-soft"/>
+  <rect x="870" y="182" width="34" height="34" class="bv-fill-cool-soft"/>
+  <rect x="802" y="216" width="34" height="34" class="bv-fill-accent-soft"/>
+  <rect x="904" y="250" width="34" height="34" class="bv-fill-cool-soft"/>
+  <circle cx="853" cy="165" r="4" class="bv-fill-accent"/>
+  <circle cx="887" cy="199" r="4" class="bv-fill-cool"/>
+  <circle cx="819" cy="233" r="4" class="bv-fill-accent"/>
+  <circle cx="921" cy="267" r="4" class="bv-fill-cool"/>
+  <text x="968" y="146" class="bv-micro">TRACK STATE</text>
+  <path d="M968 164H1118" class="bv-line"/>
+  <text x="968" y="188" class="bv-label-accent">ID 07</text><text x="1052" y="188" class="bv-micro">CONFIRMED</text>
+  <text x="968" y="222" class="bv-label-cool">ID 12</text><text x="1052" y="222" class="bv-micro">OCCLUDED</text>
+  <text x="968" y="256" class="bv-label">ID 31</text><text x="1052" y="256" class="bv-micro">TENTATIVE</text>
+  <path d="M968 278H1118" class="bv-line"/>
+  <text x="968" y="302" class="bv-micro">MAX AGE · MIN HITS · GMC</text>
+  <text x="968" y="326" class="bv-micro">REID · KALMAN · HUNGARIAN</text>
+  <path d="M82 414H720" class="bv-line"/>
+  <g class="bv-micro"><text x="82" y="406">t-3</text><text x="230" y="406" text-anchor="middle">t-2</text><text x="390" y="406" text-anchor="middle">t-1</text><text x="576" y="406" text-anchor="middle">t</text><text x="708" y="406" text-anchor="end">NOW</text></g>
+  <g class="bv-fill-accent"><circle cx="82" cy="414" r="4"/><circle cx="230" cy="414" r="4"/><circle cx="390" cy="414" r="4"/><circle cx="576" cy="414" r="4"/></g>
+  <circle cx="708" cy="414" r="6" class="bv-fill-cool"/>
+  <text x="1156" y="416" text-anchor="end" class="bv-micro">BYTETRACK / BoT-SORT / OC-SORT</text>
+</svg>

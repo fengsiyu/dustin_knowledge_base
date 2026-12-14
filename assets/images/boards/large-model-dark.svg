@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="llm-art-title llm-art-desc">
+  <title id="llm-art-title">大模型：视觉编码、Token 注意力与结构化输出</title>
+  <desc id="llm-art-desc">无人机图像和提示词进入视觉编码器，转换为 Token 序列后经过注意力层，输出包含目标、置信度和语义描述的结构化结果。</desc>
+  <style>
+    .bv-bg{fill:#151a17}
+    .bv-grid{fill:none;stroke:#303a33;stroke-width:1;opacity:.4}
+    .bv-ink{fill:none;stroke:#f1eee5;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .bv-ink-thin{fill:none;stroke:#f1eee5;stroke-width:1;opacity:.45}
+    .bv-dim{fill:none;stroke:#9aa39b;stroke-width:1.2;opacity:.58;stroke-linecap:round;stroke-linejoin:round}
+    .bv-line{fill:none;stroke:#465249;stroke-width:1.2}
+    .bv-accent{fill:none;stroke:#e8b35e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-accent-thin{fill:none;stroke:#e8b35e;stroke-width:1;opacity:.48}
+    .bv-cool{fill:none;stroke:#77ccd7;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-cool-thin{fill:none;stroke:#77ccd7;stroke-width:1;opacity:.48}
+    .bv-red{fill:none;stroke:#df7d66;stroke-width:1.5;stroke-linecap:round}
+    .bv-fill-accent{fill:#e8b35e}
+    .bv-fill-accent-soft{fill:rgba(232,179,94,.13)}
+    .bv-fill-cool{fill:#77ccd7}
+    .bv-fill-cool-soft{fill:rgba(119,204,215,.12)}
+    .bv-fill-ink{fill:#f1eee5}
+    .bv-fill-muted{fill:#9aa39b}
+    .bv-fill-panel{fill:#1d2420}
+    .bv-fill-surface{fill:#151a17}
+    .bv-fill-deep{fill:#0d100f}
+    .bv-dash{stroke-dasharray:6 7}
+    .bv-dash-tight{stroke-dasharray:3 5}
+    .bv-label{fill:#9aa39b;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-accent{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-cool{fill:#77ccd7;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-micro{fill:#6e776f;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:11px;letter-spacing:1px}
+    .bv-title{fill:#f1eee5;stroke:none;font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;font-size:25px;font-weight:700}
+    .bv-index{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:46px;font-weight:500;letter-spacing:-2px}
+  </style>
+  <rect class="bv-bg" width="1200" height="440"/>
+  <g class="bv-grid"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M80 0V440M160 0V440M240 0V440M320 0V440M400 0V440M480 0V440M560 0V440M640 0V440M720 0V440M800 0V440M880 0V440M960 0V440M1040 0V440M1120 0V440"/></g>
+  <text x="42" y="42" class="bv-label">LARGE MODELS / VISION-LANGUAGE PIPELINE</text>
+  <text x="1158" y="42" text-anchor="end" class="bv-micro">ENCODE · ATTEND · GROUND · DECODE</text>
+  <rect x="56" y="112" width="180" height="148" rx="4" class="bv-fill-deep"/>
+  <rect x="56" y="112" width="180" height="148" rx="4" class="bv-ink"/>
+  <g class="bv-line"><path d="M116 112V260M176 112V260M56 162H236M56 212H236"/></g>
+  <rect x="74" y="130" width="42" height="32" class="bv-fill-accent-soft"/>
+  <rect x="134" y="180" width="42" height="32" class="bv-fill-cool-soft"/>
+  <rect x="194" y="222" width="34" height="28" class="bv-fill-accent-soft"/>
+  <path d="M74 130L116 162L74 162Z" class="bv-fill-accent"/>
+  <circle cx="166" cy="152" r="5" class="bv-fill-cool"/>
+  <text x="56" y="286" class="bv-micro">IMAGE / VIDEO FRAME</text>
+  <path d="M252 186H290" class="bv-ink"/>
+  <path d="M280 177L292 186L280 195" class="bv-accent"/>
+  <rect x="304" y="112" width="154" height="148" rx="4" class="bv-fill-panel"/>
+  <rect x="304" y="112" width="154" height="148" rx="4" class="bv-accent"/>
+  <g class="bv-accent-thin"><rect x="328" y="136" width="106" height="18" rx="2"/><rect x="328" y="166" width="106" height="18" rx="2"/><rect x="328" y="196" width="106" height="18" rx="2"/><rect x="328" y="226" width="106" height="18" rx="2"/></g>
+  <text x="381" y="284" text-anchor="middle" class="bv-label-accent">VISION ENCODER</text>
+  <path d="M472 186H508" class="bv-ink"/>
+  <path d="M498 177L510 186L498 195" class="bv-accent"/>
+  <g class="bv-line"><rect x="522" y="102" width="282" height="48" rx="4" class="bv-fill-panel"/><rect x="538" y="160" width="282" height="48" rx="4" class="bv-fill-panel"/><rect x="554" y="218" width="282" height="48" rx="4" class="bv-fill-panel"/></g>
+  <text x="546" y="132" class="bv-micro">ATTENTION / LAYER 01</text>
+  <text x="562" y="190" class="bv-micro">ATTENTION / LAYER 02</text>
+  <text x="578" y="248" class="bv-micro">ATTENTION / LAYER N</text>
+  <g class="bv-accent"><circle cx="700" cy="126" r="4"/><circle cx="724" cy="126" r="4"/><circle cx="748" cy="126" r="4"/><circle cx="772" cy="126" r="4"/><circle cx="796" cy="126" r="4"/><path d="M700 112C724 90 760 90 772 112M724 112C748 96 778 98 796 112"/></g>
+  <g class="bv-cool"><circle cx="700" cy="184" r="4"/><circle cx="724" cy="184" r="4"/><circle cx="748" cy="184" r="4"/><circle cx="772" cy="184" r="4"/><circle cx="796" cy="184" r="4"/><path d="M700 198C728 218 764 218 780 198M748 198C768 210 786 208 796 198"/></g>
+  <text x="558" y="294" class="bv-micro">TOKEN SEQUENCE / VISUAL + TEXT</text>
+  <path d="M850 186H888" class="bv-ink"/>
+  <path d="M878 177L890 186L878 195" class="bv-accent"/>
+  <rect x="902" y="102" width="244" height="180" rx="4" class="bv-fill-deep"/>
+  <rect x="902" y="102" width="244" height="180" rx="4" class="bv-cool"/>
+  <text x="922" y="132" class="bv-label-cool">STRUCTURED OUTPUT</text>
+  <g class="bv-cool-thin"><path d="M922 150H1088M922 178H1054M922 206H1092M922 234H1020"/><rect x="1072" y="194" width="54" height="58" rx="2"/></g>
+  <text x="922" y="172" class="bv-micro">"object": "vehicle"</text>
+  <text x="922" y="200" class="bv-micro">"confidence": 0.93</text>
+  <text x="922" y="228" class="bv-micro">"box": [x, y, w, h]</text>
+  <text x="922" y="260" class="bv-micro">"scene": "road / dusk"</text>
+  <rect x="1072" y="194" width="54" height="58" class="bv-fill-accent-soft"/>
+  <rect x="1084" y="212" width="28" height="20" class="bv-fill-accent"/>
+  <path d="M56 382H1144" class="bv-line"/>
+  <g class="bv-micro"><text x="80" y="410">IMAGE PATCHES</text><text x="296" y="410">VISION TOKENS</text><text x="534" y="410">SELF-ATTENTION</text><text x="818" y="410">AUTOREGRESSIVE DECODE</text><text x="1120" y="410" text-anchor="end">EDGE RUNTIME</text></g>
+  <g class="bv-fill-accent"><circle cx="70" cy="382" r="3"/><circle cx="290" cy="382" r="3"/><circle cx="762" cy="382" r="3"/><circle cx="884" cy="382" r="3"/></g>
+  <g class="bv-fill-cool"><circle cx="530" cy="382" r="3"/><circle cx="1110" cy="382" r="3"/></g>
+  <text x="56" y="70" class="bv-micro">LORA / SFT / QUANTIZATION / KV CACHE</text>
+</svg>

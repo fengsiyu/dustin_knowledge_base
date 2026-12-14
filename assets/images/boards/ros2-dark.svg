@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="ros2-art-title ros2-art-desc">
+  <title id="ros2-art-title">ROS2：节点、话题与 DDS 数据总线</title>
+  <desc id="ros2-art-desc">相机、检测、跟踪、融合和飞控桥接节点围绕 DDS 总线连接，通过带 QoS 约束的话题交换数据。</desc>
+  <style>
+    .bv-bg{fill:#151a17}
+    .bv-grid{fill:none;stroke:#303a33;stroke-width:1;opacity:.4}
+    .bv-ink{fill:none;stroke:#f1eee5;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .bv-ink-thin{fill:none;stroke:#f1eee5;stroke-width:1;opacity:.45}
+    .bv-dim{fill:none;stroke:#9aa39b;stroke-width:1.2;opacity:.58;stroke-linecap:round;stroke-linejoin:round}
+    .bv-line{fill:none;stroke:#465249;stroke-width:1.2}
+    .bv-accent{fill:none;stroke:#e8b35e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-accent-thin{fill:none;stroke:#e8b35e;stroke-width:1;opacity:.48}
+    .bv-cool{fill:none;stroke:#77ccd7;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-cool-thin{fill:none;stroke:#77ccd7;stroke-width:1;opacity:.48}
+    .bv-red{fill:none;stroke:#df7d66;stroke-width:1.5;stroke-linecap:round}
+    .bv-fill-accent{fill:#e8b35e}
+    .bv-fill-accent-soft{fill:rgba(232,179,94,.13)}
+    .bv-fill-cool{fill:#77ccd7}
+    .bv-fill-cool-soft{fill:rgba(119,204,215,.12)}
+    .bv-fill-ink{fill:#f1eee5}
+    .bv-fill-muted{fill:#9aa39b}
+    .bv-fill-panel{fill:#1d2420}
+    .bv-fill-surface{fill:#151a17}
+    .bv-fill-deep{fill:#0d100f}
+    .bv-dash{stroke-dasharray:6 7}
+    .bv-dash-tight{stroke-dasharray:3 5}
+    .bv-label{fill:#9aa39b;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-accent{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-cool{fill:#77ccd7;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-micro{fill:#6e776f;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:11px;letter-spacing:1px}
+    .bv-title{fill:#f1eee5;stroke:none;font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;font-size:25px;font-weight:700}
+    .bv-index{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:46px;font-weight:500;letter-spacing:-2px}
+  </style>
+  <rect class="bv-bg" width="1200" height="440"/>
+  <g class="bv-grid"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M80 0V440M160 0V440M240 0V440M320 0V440M400 0V440M480 0V440M560 0V440M640 0V440M720 0V440M800 0V440M880 0V440M960 0V440M1040 0V440M1120 0V440"/></g>
+  <text x="42" y="42" class="bv-label">ROS2 / DISTRIBUTED DATA BUS</text>
+  <text x="1158" y="42" text-anchor="end" class="bv-micro">NODE · TOPIC · QoS · TF2</text>
+  <circle cx="600" cy="222" r="92" class="bv-accent bv-dash"/>
+  <circle cx="600" cy="222" r="68" class="bv-ink"/>
+  <circle cx="600" cy="222" r="42" class="bv-fill-accent-soft"/>
+  <circle cx="600" cy="222" r="42" class="bv-accent"/>
+  <text x="600" y="220" text-anchor="middle" class="bv-label-accent">DDS</text>
+  <text x="600" y="238" text-anchor="middle" class="bv-micro">DOMAIN 0</text>
+  <path d="M238 141C352 138 430 166 516 190" class="bv-accent"/>
+  <path d="M478 137C522 148 550 166 566 182" class="bv-cool"/>
+  <path d="M718 137C682 146 654 166 636 184" class="bv-cool"/>
+  <path d="M940 206C864 206 816 213 756 218" class="bv-accent"/>
+  <path d="M782 334C736 314 700 288 664 258" class="bv-accent"/>
+  <path d="M500 334C534 308 558 286 578 258" class="bv-cool"/>
+  <path d="M505 190L515 182M697 190L687 182M636 308L624 297M506 307L520 294" class="bv-ink-thin"/>
+  <g class="bv-accent"><rect x="430" y="123" width="172" height="58" rx="4" class="bv-fill-deep"/><circle cx="451" cy="152" r="5"/></g>
+  <text x="466" y="148" class="bv-label-accent">/detector</text>
+  <text x="466" y="167" class="bv-micro">NODE · NPU · 30 HZ</text>
+  <g class="bv-cool"><rect x="692" y="123" width="178" height="58" rx="4" class="bv-fill-deep"/><circle cx="713" cy="152" r="5"/></g>
+  <text x="728" y="148" class="bv-label-cool">/tracker</text>
+  <text x="728" y="167" class="bv-micro">NODE · CPU · 30 HZ</text>
+  <g class="bv-line"><rect x="72" y="112" width="170" height="58" rx="4" class="bv-fill-deep"/><circle cx="93" cy="141" r="5" class="bv-fill-cool"/><rect x="930" y="178" width="194" height="58" rx="4" class="bv-fill-deep"/><circle cx="951" cy="207" r="5" class="bv-fill-ink"/><rect x="774" y="318" width="208" height="58" rx="4" class="bv-fill-deep"/><circle cx="795" cy="347" r="5" class="bv-fill-accent"/><rect x="326" y="318" width="176" height="58" rx="4" class="bv-fill-deep"/><circle cx="347" cy="347" r="5" class="bv-fill-muted"/></g>
+  <text x="108" y="137" class="bv-label-cool">/camera</text>
+  <text x="108" y="156" class="bv-micro">IMG / CAMERA_INFO</text>
+  <text x="966" y="203" class="bv-label">/fusion</text>
+  <text x="966" y="222" class="bv-micro">TRACKS + POSE + TF2</text>
+  <text x="810" y="343" class="bv-label-accent">/px4_bridge</text>
+  <text x="810" y="362" class="bv-micro">μXRCE-DDS / MAVROS2</text>
+  <text x="362" y="343" class="bv-label">/logger</text>
+  <text x="362" y="362" class="bv-micro">ROS BAG · DIAGNOSTICS</text>
+  <g class="bv-fill-deep"><rect x="244" y="186" width="98" height="20" rx="2"/><rect x="418" y="184" width="100" height="20" rx="2"/><rect x="658" y="184" width="76" height="20" rx="2"/><rect x="836" y="251" width="66" height="20" rx="2"/><rect x="414" y="310" width="92" height="20" rx="2"/></g>
+  <g class="bv-micro"><text x="252" y="200">/image_raw</text><text x="426" y="198">/detections</text><text x="666" y="198">/tracks</text><text x="844" y="265">/fmu/in</text><text x="422" y="324">/tf &amp; /odom</text></g>
+  <g class="bv-fill-accent"><circle cx="348" cy="148" r="3"/><circle cx="780" cy="211" r="3"/><circle cx="716" cy="294" r="3"/></g>
+  <g class="bv-fill-cool"><circle cx="532" cy="147" r="3"/><circle cx="590" cy="276" r="3"/></g>
+  <g class="bv-line"><rect x="54" y="390" width="92" height="24" rx="3"/><rect x="156" y="390" width="108" height="24" rx="3"/><rect x="274" y="390" width="138" height="24" rx="3"/></g>
+  <g class="bv-micro"><text x="100" y="406" text-anchor="middle">RELIABLE</text><text x="210" y="406" text-anchor="middle">BEST_EFFORT</text><text x="343" y="406" text-anchor="middle">TRANSIENT_LOCAL</text></g>
+  <text x="1156" y="406" text-anchor="end" class="bv-micro">COLCON · LAUNCH · QOS · ROSBAG · TF2</text>
+</svg>

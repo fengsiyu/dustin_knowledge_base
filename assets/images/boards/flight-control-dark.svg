@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="flight-art-title flight-art-desc">
+  <title id="flight-art-title">飞控与通信：地面站、无人机与 PX4 控制链路</title>
+  <desc id="flight-art-desc">地面站通过无线链路连接无人机，机载智控通过 MAVROS2 或 μXRCE-DDS 与 PX4 飞控通信，并受心跳和失效保护约束。</desc>
+  <style>
+    .bv-bg{fill:#151a17}
+    .bv-grid{fill:none;stroke:#303a33;stroke-width:1;opacity:.4}
+    .bv-ink{fill:none;stroke:#f1eee5;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .bv-ink-thin{fill:none;stroke:#f1eee5;stroke-width:1;opacity:.45}
+    .bv-dim{fill:none;stroke:#9aa39b;stroke-width:1.2;opacity:.58;stroke-linecap:round;stroke-linejoin:round}
+    .bv-line{fill:none;stroke:#465249;stroke-width:1.2}
+    .bv-accent{fill:none;stroke:#e8b35e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-accent-thin{fill:none;stroke:#e8b35e;stroke-width:1;opacity:.48}
+    .bv-cool{fill:none;stroke:#77ccd7;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-cool-thin{fill:none;stroke:#77ccd7;stroke-width:1;opacity:.48}
+    .bv-red{fill:none;stroke:#df7d66;stroke-width:1.5;stroke-linecap:round}
+    .bv-fill-accent{fill:#e8b35e}
+    .bv-fill-accent-soft{fill:rgba(232,179,94,.13)}
+    .bv-fill-cool{fill:#77ccd7}
+    .bv-fill-cool-soft{fill:rgba(119,204,215,.12)}
+    .bv-fill-ink{fill:#f1eee5}
+    .bv-fill-muted{fill:#9aa39b}
+    .bv-fill-panel{fill:#1d2420}
+    .bv-fill-surface{fill:#151a17}
+    .bv-fill-deep{fill:#0d100f}
+    .bv-dash{stroke-dasharray:6 7}
+    .bv-dash-tight{stroke-dasharray:3 5}
+    .bv-label{fill:#9aa39b;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-accent{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-cool{fill:#77ccd7;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-micro{fill:#6e776f;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:11px;letter-spacing:1px}
+    .bv-title{fill:#f1eee5;stroke:none;font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;font-size:25px;font-weight:700}
+    .bv-index{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:46px;font-weight:500;letter-spacing:-2px}
+  </style>
+  <rect class="bv-bg" width="1200" height="440"/>
+  <g class="bv-grid"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M80 0V440M160 0V440M240 0V440M320 0V440M400 0V440M480 0V440M560 0V440M640 0V440M720 0V440M800 0V440M880 0V440M960 0V440M1040 0V440M1120 0V440"/></g>
+  <text x="42" y="42" class="bv-label">FLIGHT CONTROL / AIRBORNE LINK</text>
+  <text x="1158" y="42" text-anchor="end" class="bv-micro">MAVLINK · MAVROS2 · μXRCE-DDS</text>
+  <path d="M92 238C212 154 370 112 548 132C720 152 858 190 1042 272" class="bv-dim bv-dash"/>
+  <g class="bv-cool"><rect x="64" y="266" width="166" height="86" rx="4" class="bv-fill-deep"/><path d="M86 292H208V334H86Z"/><path d="M110 334V348H184V334"/></g>
+  <text x="90" y="280" class="bv-label-cool">GROUND STATION</text>
+  <text x="147" y="317" text-anchor="middle" class="bv-micro">GCS / QGC</text>
+  <path d="M230 286V214" class="bv-ink"/>
+  <path d="M216 214H244" class="bv-ink"/>
+  <circle cx="230" cy="204" r="6" class="bv-fill-cool"/>
+  <g class="bv-accent"><path d="M250 174C276 190 276 218 250 234"/><path d="M270 158C308 184 308 224 270 250"/><path d="M290 142C340 178 340 230 290 266"/></g>
+  <g class="bv-ink-thin"><circle cx="532" cy="138" r="36"/><path d="M532 102V78M532 174V198M496 138H472M568 138H592"/></g>
+  <rect x="500" y="120" width="64" height="36" rx="12" class="bv-fill-panel"/>
+  <rect x="500" y="120" width="64" height="36" rx="12" class="bv-accent"/>
+  <path d="M508 128L556 148M556 128L508 148" class="bv-accent"/>
+  <circle cx="490" cy="138" r="13" class="bv-ink"/><circle cx="574" cy="138" r="13" class="bv-ink"/>
+  <circle cx="532" cy="100" r="13" class="bv-ink"/><circle cx="532" cy="176" r="13" class="bv-ink"/>
+  <circle cx="490" cy="138" r="3" class="bv-fill-cool"/><circle cx="574" cy="138" r="3" class="bv-fill-cool"/><circle cx="532" cy="100" r="3" class="bv-fill-cool"/><circle cx="532" cy="176" r="3" class="bv-fill-cool"/>
+  <text x="604" y="126" class="bv-label">UAV / COMPANION</text>
+  <text x="604" y="146" class="bv-micro">SENSING + TRACKING + OFFBOARD</text>
+  <rect x="574" y="160" width="214" height="42" rx="4" class="bv-fill-accent-soft"/>
+  <rect x="574" y="160" width="214" height="42" rx="4" class="bv-line"/>
+  <text x="681" y="186" text-anchor="middle" class="bv-micro">HB / SETPOINT / WATCHDOG</text>
+  <path d="M620 210C670 250 720 276 800 292" class="bv-cool"/>
+  <path d="M788 281L802 293L784 299" class="bv-cool"/>
+  <g class="bv-fill-deep"><rect x="644" y="244" width="110" height="20" rx="2"/><rect x="712" y="226" width="86" height="20" rx="2"/></g>
+  <text x="652" y="258" class="bv-micro">μXRCE-DDS</text>
+  <text x="720" y="240" class="bv-micro">MAVROS2</text>
+  <rect x="842" y="244" width="290" height="140" rx="6" class="bv-fill-panel"/>
+  <rect x="842" y="244" width="290" height="140" rx="6" class="bv-accent"/>
+  <rect x="866" y="266" width="118" height="94" rx="4" class="bv-fill-deep"/>
+  <rect x="866" y="266" width="118" height="94" rx="4" class="bv-ink"/>
+  <text x="925" y="300" text-anchor="middle" class="bv-title">PX4</text>
+  <text x="925" y="324" text-anchor="middle" class="bv-micro">FLIGHT CORE</text>
+  <text x="925" y="344" text-anchor="middle" class="bv-micro">STM32 / FMU</text>
+  <g class="bv-cool"><rect x="1004" y="266" width="104" height="26" rx="2"/><rect x="1004" y="300" width="104" height="26" rx="2"/><rect x="1004" y="334" width="104" height="26" rx="2"/></g>
+  <g class="bv-micro"><text x="1056" y="283" text-anchor="middle">uORB / EKF2</text><text x="1056" y="317" text-anchor="middle">COMMANDER</text><text x="1056" y="351" text-anchor="middle">CONTROL ALLOC</text></g>
+  <path d="M842 314H808" class="bv-accent"/>
+  <path d="M818 305L806 314L818 323" class="bv-accent"/>
+  <text x="810" y="292" text-anchor="end" class="bv-micro">MAVLINK / DDS</text>
+  <path d="M1012 418H1124" class="bv-line"/>
+  <path d="M52 400H610" class="bv-line"/>
+  <path d="M56 408H76L84 394L94 418L104 402L116 408H174L182 394L192 418L202 402L214 408H270L278 394L288 418L298 402L310 408H410" class="bv-accent"/>
+  <text x="52" y="434" class="bv-micro">HEARTBEAT PULSE / LINK TIMEOUT / FAILSAFE</text>
+  <text x="1156" y="434" text-anchor="end" class="bv-micro">NED / ENU · FRD / FLU · UNIQUE CONTROL SOURCE</text>
+</svg>

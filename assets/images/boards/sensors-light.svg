@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="sensors-art-title sensors-art-desc">
+  <title id="sensors-art-title">传感器：相机、双目、光电吊舱与激光雷达</title>
+  <desc id="sensors-art-desc">无人机下方的光电吊舱同时发出可见光、红外和激光测距视线，两侧展示双目相机与激光雷达的点云扫描。</desc>
+  <style>
+    .bv-bg{fill:#fbf8f1}
+    .bv-grid{fill:none;stroke:#d2c9ba;stroke-width:1;opacity:.4}
+    .bv-ink{fill:none;stroke:#161a17;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .bv-ink-thin{fill:none;stroke:#161a17;stroke-width:1;opacity:.45}
+    .bv-dim{fill:none;stroke:#606861;stroke-width:1.2;opacity:.58;stroke-linecap:round;stroke-linejoin:round}
+    .bv-line{fill:none;stroke:#b8ad9b;stroke-width:1.2}
+    .bv-accent{fill:none;stroke:#986414;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-accent-thin{fill:none;stroke:#986414;stroke-width:1;opacity:.48}
+    .bv-cool{fill:none;stroke:#1d7180;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-cool-thin{fill:none;stroke:#1d7180;stroke-width:1;opacity:.48}
+    .bv-red{fill:none;stroke:#a74431;stroke-width:1.5;stroke-linecap:round}
+    .bv-fill-accent{fill:#986414}
+    .bv-fill-accent-soft{fill:rgba(152,100,20,.11)}
+    .bv-fill-cool{fill:#1d7180}
+    .bv-fill-cool-soft{fill:rgba(29,113,128,.09)}
+    .bv-fill-ink{fill:#161a17}
+    .bv-fill-muted{fill:#606861}
+    .bv-fill-panel{fill:#eee8dc}
+    .bv-fill-surface{fill:#fbf8f1}
+    .bv-fill-deep{fill:#f3efe6}
+    .bv-dash{stroke-dasharray:6 7}
+    .bv-dash-tight{stroke-dasharray:3 5}
+    .bv-label{fill:#606861;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-accent{fill:#986414;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-cool{fill:#1d7180;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-micro{fill:#8b938c;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:11px;letter-spacing:1px}
+    .bv-title{fill:#161a17;stroke:none;font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;font-size:25px;font-weight:700}
+    .bv-index{fill:#986414;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:46px;font-weight:500;letter-spacing:-2px}
+  </style>
+  <rect class="bv-bg" width="1200" height="440"/>
+  <g class="bv-grid"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M80 0V440M160 0V440M240 0V440M320 0V440M400 0V440M480 0V440M560 0V440M640 0V440M720 0V440M800 0V440M880 0V440M960 0V440M1040 0V440M1120 0V440"/></g>
+  <text x="42" y="42" class="bv-label">SENSORS / PHYSICAL WORLD TO COORDINATES</text>
+  <text x="1158" y="42" text-anchor="end" class="bv-micro">RGB · STEREO · IR · LASER · LIDAR</text>
+  <path d="M568 190L438 372H838L644 190Z" class="bv-fill-accent-soft"/>
+  <path d="M590 190L532 372H778L626 190Z" class="bv-fill-cool-soft"/>
+  <path d="M568 190L438 372M644 190L838 372" class="bv-accent-thin"/>
+  <path d="M590 190L532 372M626 190L778 372" class="bv-cool-thin"/>
+  <g class="bv-line"><path d="M372 372H864M408 344H828M446 316H790M486 288H750"/></g>
+  <circle cx="640" cy="348" r="28" class="bv-accent bv-dash"/>
+  <circle cx="640" cy="348" r="10" class="bv-fill-accent"/>
+  <path d="M640 320V376M612 348H668" class="bv-dim"/>
+  <g class="bv-ink-thin"><circle cx="600" cy="114" r="34"/><path d="M600 80V58M600 148V170M566 114H544M634 114H656"/></g>
+  <rect x="572" y="100" width="56" height="28" rx="10" class="bv-fill-panel"/>
+  <rect x="572" y="100" width="56" height="28" rx="10" class="bv-accent"/>
+  <path d="M578 106L622 122M622 106L578 122" class="bv-accent"/>
+  <circle cx="564" cy="114" r="11" class="bv-ink"/><circle cx="636" cy="114" r="11" class="bv-ink"/>
+  <circle cx="600" cy="84" r="11" class="bv-ink"/><circle cx="600" cy="144" r="11" class="bv-ink"/>
+  <rect x="554" y="168" width="92" height="38" rx="9" class="bv-fill-panel"/>
+  <rect x="554" y="168" width="92" height="38" rx="9" class="bv-accent"/>
+  <circle cx="576" cy="187" r="8" class="bv-accent"/><circle cx="600" cy="187" r="8" class="bv-cool"/><circle cx="624" cy="187" r="8" class="bv-red"/>
+  <text x="570" y="222" text-anchor="middle" class="bv-micro">VIS</text>
+  <text x="600" y="222" text-anchor="middle" class="bv-micro">IR</text>
+  <text x="632" y="222" text-anchor="middle" class="bv-micro">LASER</text>
+  <path d="M622 205L640 332" class="bv-red bv-dash"/>
+  <rect x="678" y="260" width="92" height="20" class="bv-fill-deep"/>
+  <text x="684" y="274" class="bv-micro">RANGE 142 m</text>
+  <g class="bv-cool"><rect x="58" y="116" width="174" height="122" rx="5" class="bv-fill-deep"/><circle cx="112" cy="176" r="34"/><circle cx="172" cy="176" r="34"/><circle cx="112" cy="176" r="14"/><circle cx="172" cy="176" r="14"/></g>
+  <text x="88" y="130" class="bv-label-cool">RGB / STEREO</text>
+  <path d="M112 142V162M172 142V162" class="bv-cool"/>
+  <path d="M112 210V230M172 210V230M112 218H172" class="bv-cool"/>
+  <rect x="98" y="246" width="94" height="20" class="bv-fill-deep"/>
+  <text x="104" y="260" class="bv-micro">BASELINE / SYNC</text>
+  <g class="bv-accent"><rect x="952" y="112" width="174" height="122" rx="5" class="bv-fill-deep"/></g>
+  <text x="972" y="130" class="bv-label-accent">LIDAR / FLASH</text>
+  <circle cx="1038" cy="180" r="14" class="bv-accent"/>
+  <g class="bv-accent bv-dash"><path d="M1010 160A44 44 0 0 0 1010 200"/><path d="M988 148A68 68 0 0 0 988 212"/><path d="M1058 160A44 44 0 0 1 1058 200"/><path d="M1080 148A68 68 0 0 1 1080 212"/></g>
+  <g class="bv-accent-thin"><circle cx="1038" cy="180" r="70" stroke-dasharray="2 10"/></g>
+  <text x="970" y="266" class="bv-micro">RANGE · POINT RATE · FOV</text>
+  <rect x="479" y="44" width="242" height="22" rx="2" class="bv-fill-deep"/>
+  <text x="600" y="60" text-anchor="middle" class="bv-micro">GIMBAL / POSE / TIMESTAMP</text>
+  <g class="bv-line"><path d="M58 390H1142"/></g>
+  <text x="56" y="416" class="bv-micro">CAMERA / STEREO / EO-IR POD</text>
+  <text x="600" y="416" text-anchor="middle" class="bv-micro">CALIBRATION · FRAME_ID · PPS / PTP</text>
+  <text x="1144" y="416" text-anchor="end" class="bv-micro">LIDAR / AREA-ARRAY / POINT CLOUD</text>
+</svg>

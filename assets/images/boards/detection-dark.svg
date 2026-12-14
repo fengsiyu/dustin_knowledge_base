@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="detection-art-title detection-art-desc">
+  <title id="detection-art-title">目标检测：从航拍图像到多尺度目标框</title>
+  <desc id="detection-art-desc">航拍画面中的车辆与目标被不同颜色边界框定位，并经过多尺度特征图输出置信度和类别结果。</desc>
+  <style>
+    .bv-bg{fill:#151a17}
+    .bv-grid{fill:none;stroke:#303a33;stroke-width:1;opacity:.4}
+    .bv-ink{fill:none;stroke:#f1eee5;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .bv-ink-thin{fill:none;stroke:#f1eee5;stroke-width:1;opacity:.45}
+    .bv-dim{fill:none;stroke:#9aa39b;stroke-width:1.2;opacity:.58;stroke-linecap:round;stroke-linejoin:round}
+    .bv-line{fill:none;stroke:#465249;stroke-width:1.2}
+    .bv-accent{fill:none;stroke:#e8b35e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-accent-thin{fill:none;stroke:#e8b35e;stroke-width:1;opacity:.48}
+    .bv-cool{fill:none;stroke:#77ccd7;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .bv-cool-thin{fill:none;stroke:#77ccd7;stroke-width:1;opacity:.48}
+    .bv-red{fill:none;stroke:#df7d66;stroke-width:1.5;stroke-linecap:round}
+    .bv-fill-accent{fill:#e8b35e}
+    .bv-fill-accent-soft{fill:rgba(232,179,94,.13)}
+    .bv-fill-cool{fill:#77ccd7}
+    .bv-fill-cool-soft{fill:rgba(119,204,215,.12)}
+    .bv-fill-ink{fill:#f1eee5}
+    .bv-fill-muted{fill:#9aa39b}
+    .bv-fill-panel{fill:#1d2420}
+    .bv-fill-surface{fill:#151a17}
+    .bv-fill-deep{fill:#0d100f}
+    .bv-dash{stroke-dasharray:6 7}
+    .bv-dash-tight{stroke-dasharray:3 5}
+    .bv-label{fill:#9aa39b;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-accent{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-label-cool{fill:#77ccd7;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:14px;letter-spacing:1.4px}
+    .bv-micro{fill:#6e776f;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:11px;letter-spacing:1px}
+    .bv-title{fill:#f1eee5;stroke:none;font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;font-size:25px;font-weight:700}
+    .bv-index{fill:#e8b35e;stroke:none;font-family:"DM Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:46px;font-weight:500;letter-spacing:-2px}
+  </style>
+  <rect class="bv-bg" width="1200" height="440"/>
+  <g class="bv-grid"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M80 0V440M160 0V440M240 0V440M320 0V440M400 0V440M480 0V440M560 0V440M640 0V440M720 0V440M800 0V440M880 0V440M960 0V440M1040 0V440M1120 0V440"/></g>
+  <text x="42" y="42" class="bv-label">DETECTION / 2D + 3D</text>
+  <text x="1158" y="42" text-anchor="end" class="bv-micro">LOCALIZE · CLASSIFY · DEPLOY</text>
+  <rect x="48" y="82" width="610" height="302" rx="4" class="bv-fill-deep"/>
+  <rect x="48" y="82" width="610" height="302" rx="4" class="bv-line"/>
+  <g class="bv-grid"><path d="M78 352H628M78 310H628M78 268H628M78 226H628M78 184H628M138 106V362M218 106V362M298 106V362M378 106V362M458 106V362M538 106V362"/></g>
+  <path d="M76 333L198 254L308 290L434 210L548 244L630 292V360H76Z" class="bv-fill-accent-soft"/>
+  <path d="M76 352L250 300L374 326L498 272L630 308V360H76Z" class="bv-fill-cool-soft"/>
+  <g class="bv-accent bv-dash"><rect x="176" y="222" width="126" height="56" rx="2"/><path d="M176 236V222H190M288 222H302V236M302 264V278H288M190 278H176V264"/></g>
+  <rect x="176" y="202" width="94" height="18" class="bv-fill-deep"/>
+  <text x="184" y="215" class="bv-label-accent">CAR 0.94</text>
+  <g class="bv-cool"><rect x="390" y="196" width="50" height="92" rx="2"/><path d="M390 210V196H404M426 196H440V210M440 274V288H426M404 288H390V274"/></g>
+  <rect x="447" y="195" width="76" height="18" class="bv-fill-deep"/>
+  <text x="454" y="208" class="bv-label-cool">TGT 0.91</text>
+  <g class="bv-accent"><rect x="512" y="254" width="78" height="38" rx="2"/></g>
+  <rect x="512" y="235" width="80" height="18" class="bv-fill-deep"/>
+  <text x="519" y="248" class="bv-label-accent">OBJ 0.87</text>
+  <circle cx="322" cy="220" r="31" class="bv-ink-thin"/>
+  <path d="M322 178V262M280 220H364" class="bv-dim"/>
+  <circle cx="322" cy="220" r="4" class="bv-fill-accent"/>
+  <rect x="64" y="96" width="74" height="22" rx="2" class="bv-fill-accent-soft"/>
+  <text x="73" y="111" class="bv-label-accent">UAV FEED</text>
+  <path d="M686 232H738" class="bv-ink"/>
+  <path d="M727 223L740 232L727 241" class="bv-accent"/>
+  <rect x="760" y="82" width="392" height="302" rx="4" class="bv-fill-panel"/>
+  <rect x="760" y="82" width="392" height="302" rx="4" class="bv-line"/>
+  <text x="784" y="112" class="bv-micro">MULTI-SCALE FEATURE MAPS</text>
+  <g class="bv-accent"><rect x="792" y="134" width="70" height="70" rx="2"/><path d="M807 134V204M822 134V204M837 134V204M852 134V204M792 149H862M792 164H862M792 179H862M792 194H862"/></g>
+  <g class="bv-cool"><rect x="792" y="226" width="54" height="54" rx="2"/><path d="M810 226V280M828 226V280M792 244H846M792 262H846"/></g>
+  <g class="bv-dim"><rect x="792" y="302" width="38" height="38" rx="2"/><path d="M805 302V340M818 302V340M792 315H830M792 328H830"/></g>
+  <text x="880" y="150" class="bv-label-accent">P3</text>
+  <text x="880" y="168" class="bv-micro">SMALL TARGET</text>
+  <text x="864" y="246" class="bv-label-cool">P4</text>
+  <text x="880" y="264" class="bv-micro">MID SCALE</text>
+  <text x="846" y="324" class="bv-label">P5</text>
+  <text x="900" y="328" class="bv-micro">CONTEXT</text>
+  <path d="M909 214H938" class="bv-ink-thin"/>
+  <path d="M909 266H938" class="bv-ink-thin"/>
+  <path d="M909 320H938" class="bv-ink-thin"/>
+  <text x="958" y="134" class="bv-micro">SCORE / CLASS</text>
+  <g class="bv-accent"><rect x="958" y="148" width="148" height="8" rx="4"/></g>
+  <circle cx="1117" cy="152" r="3" class="bv-fill-accent"/>
+  <text x="958" y="180" class="bv-label-accent">0.94  TARGET</text>
+  <g class="bv-cool"><rect x="958" y="204" width="112" height="8" rx="4"/></g>
+  <circle cx="1081" cy="208" r="3" class="bv-fill-cool"/>
+  <text x="958" y="236" class="bv-label-cool">0.91  OBSTACLE</text>
+  <g class="bv-dim"><rect x="958" y="260" width="82" height="8" rx="4"/></g>
+  <circle cx="1051" cy="264" r="3" class="bv-fill-muted"/>
+  <text x="958" y="292" class="bv-label">0.87  UNKNOWN</text>
+  <path d="M958 320H1116" class="bv-line"/>
+  <text x="958" y="344" class="bv-micro">NMS · THRESHOLD · ALIGNMENT</text>
+  <text x="52" y="416" class="bv-micro">INPUT 640 × 640 / 3CH</text>
+  <text x="389" y="416" text-anchor="middle" class="bv-micro">YOLO / DETR / FCOS</text>
+  <text x="1156" y="416" text-anchor="end" class="bv-micro">OUTPUT BOXES + CLASS + SCORE</text>
+</svg>
