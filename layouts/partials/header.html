@@ -1,0 +1,38 @@
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ "index.html" | relURL }}" aria-label="Aerial Perception 首页">
+        <img src="{{ "assets/images/mark.svg" | relURL }}" alt="">
+        <span class="brand-copy">
+          <strong>AERIAL / PERCEPTION</strong>
+          <small>DRONE VISION · EDGE AI</small>
+        </span>
+      </a>
+      <nav class="primary-nav" data-nav aria-label="主导航">
+        {{- $active := .Params.navActive | default "" -}}
+        <a href="{{ "index.html" | relURL }}"{{ if eq $active "home" }} aria-current="page"{{ end }}>首页</a>
+        <a href="{{ "topics/sensors.html" | relURL }}"{{ if eq $active "sensors" }} aria-current="page"{{ end }}>传感器</a>
+        <a href="{{ "topics/detection.html" | relURL }}"{{ if eq $active "detection" }} aria-current="page"{{ end }}>目标检测</a>
+        <a href="{{ "topics/tracking.html" | relURL }}"{{ if eq $active "tracking" }} aria-current="page"{{ end }}>目标跟踪</a>
+        <a href="{{ "topics/deployment.html" | relURL }}"{{ if eq $active "deployment" }} aria-current="page"{{ end }}>边缘部署</a>
+        <a href="{{ "topics/ros2.html" | relURL }}"{{ if eq $active "ros2" }} aria-current="page"{{ end }}>ROS2</a>
+        <a href="{{ "topics/flight-control.html" | relURL }}"{{ if eq $active "flight-control" }} aria-current="page"{{ end }}>飞控通信</a>
+        <a href="{{ "topics/large-model.html" | relURL }}"{{ if eq $active "large-model" }} aria-current="page"{{ end }}>大模型</a>
+        <a href="{{ "archive/index.html" | relURL }}" data-site-archive{{ if eq $active "archive" }} aria-current="page"{{ end }}>时间轴</a>
+        <a href="{{ "about/index.html" | relURL }}" data-site-about{{ if eq $active "about" }} aria-current="page"{{ end }}>关于</a>
+      </nav>
+      <div class="header-actions">
+        {{- if ne .Kind "404" }}
+        <button class="icon-button search-trigger" type="button" data-search-open aria-label="站内搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        {{- end }}
+        <button class="icon-button" type="button" data-theme-toggle data-ink-live aria-label="切换主题">
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>

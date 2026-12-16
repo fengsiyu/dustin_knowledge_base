@@ -1,0 +1,33 @@
+  {{- $items := slice -}}
+  {{- range site.RegularPages -}}
+    {{- $page := . -}}
+    {{- with .Params.search -}}
+      {{- $items = $items | append (dict
+        "order" (.order | default 999)
+        "title" .title
+        "category" .category
+        "description" .description
+        "url" $page.RelPermalink
+        "tags" .tags
+        "date" .date
+        "read" .read
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range site.Sections -}}
+    {{- $section := . -}}
+    {{- with .Params.search -}}
+      {{- $items = $items | append (dict
+        "order" (.order | default 999)
+        "title" .title
+        "category" .category
+        "description" .description
+        "url" $section.RelPermalink
+        "tags" .tags
+        "date" .date
+        "read" .read
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $items = sort $items "order" "asc" -}}
+  <script>window.KB_INDEX = {{ $items | jsonify | safeJS }};</script>

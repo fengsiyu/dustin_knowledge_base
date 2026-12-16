@@ -1,0 +1,17 @@
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if eq .Kind "404" }}页面未找到 / AERIAL PERCEPTION{{ else }}{{ .Params.seoTitle | default (printf "%s / AERIAL PERCEPTION" .Title) }}{{ end }}</title>
+  {{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}
+  {{ if eq .Kind "404" }}<meta name="robots" content="noindex">{{ else }}{{ with .Params.metaRobots }}<meta name="robots" content="{{ . }}">{{ end }}{{ end }}
+  <meta name="theme-color" content="#0d100f">
+  <link rel="icon" type="image/svg+xml" href="{{ "assets/images/mark.svg" | relURL }}">
+  <script>
+    document.documentElement.classList.add('js');
+    (() => {
+      try {
+        const saved = localStorage.getItem('aerial-notes-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ "assets/css/site.css?v=20261214-1" | relURL }}">

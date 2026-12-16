@@ -1,0 +1,31 @@
+baseURL = 'https://fengsiyu.github.io/dustin_knowledge_base/'
+locale = 'zh-cn'
+title = 'AERIAL PERCEPTION'
+uglyURLs = true
+disableKinds = ['taxonomy', 'term']
+
+[outputs]
+home = ['HTML']
+section = ['HTML']
+page = ['HTML']
+
+[markup.goldmark.renderer]
+unsafe = true
+
+[markup.goldmark.parser]
+autoHeadingID = false
+
+[markup.goldmark.parser.attribute]
+block = true
+title = true
+
+[markup.goldmark.extensions.passthrough]
+enable = true
+
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['$$', '$$'], ['\\[', '\\]']]
+inline = [['$', '$'], ['\\(', '\\)']]
+
+[params]
+siteName = 'AERIAL PERCEPTION'
+githubURL = 'https://github.com/'

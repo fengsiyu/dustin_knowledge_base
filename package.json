@@ -2,14 +2,16 @@
   "name": "aerial-perception-notes",
   "version": "1.2.0",
   "private": true,
-  "description": "面向无人机视觉感知与边缘 AI 部署的静态知识库",
+  "description": "基于 Hugo 的无人机视觉感知与边缘 AI 部署知识库",
   "scripts": {
-    "build:article": "esbuild assets/js/article/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/article.bundle.js",
-    "build:mermaid": "esbuild assets/js/mermaid/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/mermaid.bundle.js",
-    "build:math": "esbuild assets/js/math/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/math.bundle.js",
-    "build:ink": "esbuild assets/js/ink/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/ink.bundle.js",
-    "build:hero": "esbuild assets/js/hero/index.js --bundle --format=iife --target=es2020 --minify --outfile=assets/js/lathe.bundle.js",
-    "build:assets": "npm run build:article && npm run build:mermaid && npm run build:math && npm run build:ink && npm run build:hero"
+    "build:article": "esbuild static/assets/js/article/index.js --bundle --format=iife --target=es2020 --minify --outfile=static/assets/js/article.bundle.js",
+    "build:mermaid": "esbuild static/assets/js/mermaid/index.js --bundle --format=iife --target=es2020 --minify --outfile=static/assets/js/mermaid.bundle.js",
+    "build:math": "esbuild static/assets/js/math/index.js --bundle --format=iife --target=es2020 --minify --outfile=static/assets/js/math.bundle.js",
+    "build:ink": "esbuild static/assets/js/ink/index.js --bundle --format=iife --target=es2020 --minify --outfile=static/assets/js/ink.bundle.js",
+    "build:hero": "esbuild static/assets/js/hero/index.js --bundle --format=iife --target=es2020 --minify --outfile=static/assets/js/lathe.bundle.js",
+    "build:assets": "npm run build:article && npm run build:mermaid && npm run build:math && npm run build:ink && npm run build:hero",
+    "serve": "hugo server --buildDrafts --bind 127.0.0.1 --port 8000 --baseURL http://localhost:8000/",
+    "build:site": "hugo --gc --minify"
   },
   "keywords": [],
   "author": "fengsiyu",

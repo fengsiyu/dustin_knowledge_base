@@ -1,0 +1,4 @@
+<div class="code-block">
+  <div class="code-head"><span>{{ .Attributes.label | default (printf "%s / CODE" (upper .Type)) }}</span><button class="copy-code" type="button">复制</button></div>
+  <pre><code>{{ .Inner }}</code></pre>
+</div>

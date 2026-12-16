@@ -1,0 +1,91 @@
+  {{- $variant := .Params.footerVariant | default "article" -}}
+  {{- if eq .Kind "404" -}}{{- $variant = "minimal" -}}{{- end -}}
+  {{- $is404 := eq $variant "minimal" -}}
+  {{- $isHome := eq $variant "home" -}}
+  {{- $isBoards := eq $variant "boards" -}}
+  {{- $isCollection := eq $variant "collection" -}}
+  {{- $isArchive := eq $variant "archive" -}}
+  <footer class="site-footer">
+    {{- if $is404 }}
+    <div class="shell footer-bottom">
+      <span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span>
+      <span>SIGNAL LOST / 404</span>
+    </div>
+    {{- else }}
+    <div class="shell footer-grid">
+      <section>
+        <p class="eyebrow">AERIAL PERCEPTION / NOTES</p>
+        <h2>把每次调通，写成下一次的地图。</h2>
+        <p>面向无人机视觉、边缘 AI 与机器人系统的个人知识库。{{ if $isHome }}纯静态构建，持续更新。{{ end }}</p>
+      </section>
+      {{- if $isBoards }}
+      <section>
+        <p class="footer-label">BOARDS</p>
+        <ul>
+          <li><a href="{{ "topics/detection.html" | relURL }}">目标检测</a></li>
+          <li><a href="{{ "topics/tracking.html" | relURL }}">目标跟踪</a></li>
+          <li><a href="{{ "topics/deployment.html" | relURL }}">边缘部署</a></li>
+          <li><a href="{{ "topics/ros2.html" | relURL }}">ROS2 中间件</a></li>
+          <li><a href="{{ "topics/flight-control.html" | relURL }}">飞控与通信</a></li>
+          <li><a href="{{ "topics/large-model.html" | relURL }}">大模型</a></li>
+          <li><a href="{{ "topics/sensors.html" | relURL }}">传感器</a></li>
+        </ul>
+      </section>
+      {{- else }}
+      <section>
+        <p class="footer-label">EXPLORE</p>
+        <ul>
+          <li><a href="{{ "index.html" | relURL }}">首页</a></li>
+          {{- if $isHome }}
+          <li><a href="{{ "notes/index.html" | relURL }}">博客</a></li>
+          <li><a href="{{ "series/index.html" | relURL }}">学习系列</a></li>
+          <li><a href="{{ "archive/index.html" | relURL }}">时间轴</a></li>
+          <li><a href="{{ "map/index.html" | relURL }}">技术地图</a></li>
+          <li><a href="{{ "about/index.html" | relURL }}">关于</a></li>
+          {{- else if $isCollection }}
+          <li><a href="{{ "notes/index.html" | relURL }}">博客</a></li>
+          <li><a href="{{ "series/index.html" | relURL }}">学习系列</a></li>
+          <li><a href="{{ "map/index.html" | relURL }}">技术地图</a></li>
+          <li><a href="{{ "about/index.html" | relURL }}">关于</a></li>
+          {{- else if $isArchive }}
+          <li><a href="{{ "notes/index.html" | relURL }}">博客</a></li>
+          <li><a href="{{ "series/index.html" | relURL }}">学习系列</a></li>
+          <li><a href="{{ "archive/index.html" | relURL }}">时间轴</a></li>
+          <li><a href="{{ "map/index.html" | relURL }}">技术地图</a></li>
+          <li><a href="{{ "about/index.html" | relURL }}">关于</a></li>
+          {{- else }}
+          <li><a href="{{ "notes/index.html" | relURL }}">知识库</a></li>
+          <li><a href="{{ "map/index.html" | relURL }}">技术地图</a></li>
+          <li><a href="{{ "about/index.html" | relURL }}">关于</a></li>
+          {{- end }}
+        </ul>
+      </section>
+      <section>
+        <p class="footer-label">CONNECT</p>
+        <ul>
+          <li><a href="{{ site.Params.githubURL | default "https://github.com/" }}" target="_blank" rel="noopener">GitHub ↗</a></li>
+          {{- if $isHome }}
+          <li><a href="{{ "notes/index.html" | relURL }}">全部博客 ↗</a></li>
+          {{- end }}
+          <li><button{{ if $isHome }} class="footer-search"{{ end }} type="button" data-search-open style="padding:0;border:0;background:none;color:inherit">站内搜索 ⌘K</button></li>
+        </ul>
+      </section>
+      {{- end }}
+    </div>
+    <div class="shell footer-bottom">
+      <span>© <span data-current-year>2026</span> AERIAL PERCEPTION · STATIC NOTES</span>
+      <span>BUILT FOR GITHUB PAGES · HTML / CSS / JS</span>
+    </div>
+    {{- end }}
+  </footer>
+  {{- if not $is404 }}
+  {{ partial "search-dialog.html" . }}
+  {{- end }}
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+  {{- if not $is404 }}
+  {{ partial "search-index.html" . }}
+  {{- end }}
+  <script src="{{ "assets/js/site.js?v=20261214-1" | relURL }}" defer></script>
+  {{- if .IsHome }}
+  <script src="{{ "assets/js/lathe.bundle.js" | relURL }}" defer></script>
+  {{- end }}

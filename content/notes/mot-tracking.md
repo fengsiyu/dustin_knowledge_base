@@ -1,82 +1,94 @@
 +++
 title = "检测 + 跟踪：ByteTrack 类算法部署要点"
-description = "无人机视觉中的多目标跟踪笔记：ByteTrack 两阶段关联、卡尔曼预测、代价矩阵、GMC、ID 评价与边缘部署。"
-date = '2026-12-06'
+description = "无人机视觉中的多目标跟踪部署：ByteTrack 两阶段关联、卡尔曼预测、IoU 匹配、ID 管理与边缘优化。"
+date = "2026-12-06"
 draft = false
-categories = ["目标跟踪"]
-tags = ["目标跟踪", "bytetrack", "reid", "gmc", "视觉"]
-weight = 20
-slug = "mot-tracking"
-aliases = ["/notes/mot-tracking.html"]
-series = ["目标跟踪"]
-externalLink = ""
-toc = true
+navActive = "tracking"
+footerVariant = "article"
+eyebrow = "OBJECT TRACKING / MOT"
+heroTitle = "检测 + 跟踪：<br>ByteTrack 类算法部署要点"
+lead = "跟踪不是给检测框换一个颜色。它依赖时间一致性、运动模型、置信度策略和坐标系稳定性。部署时最难的通常不是算法公式，而是让 ID 在平台运动、漏检和遮挡中保持合理连续。"
+read = "7 MIN READ"
+heroTags = ["ByteTrack", "MOT", "Kalman"]
+crumbLabel = "目标跟踪"
+crumbURL = "topics/tracking.html"
+crumbCurrent = "ByteTrack / MOT"
+prevURL = "notes/yolo-training.html"
+prevKicker = "← PREVIOUS / TRAINING"
+prevTitle = "YOLO 训练链路"
+nextURL = "notes/pointcloud-3d.html"
+nextKicker = "NEXT / POINT CLOUD"
+nextTitle = "点云三维目标识别 →"
+footerLead = "一句话总结："
+footerNote = "ByteTrack 的效果上限由检测质量决定，稳定性由时间与运动模型决定，部署体验由坐标、时延和状态管理决定。"
+footerTags = ["ByteTrack", "Kalman", "GMC", "MOT"]
+order = 9
+archiveOrder = 9
+archiveCategory = "目标跟踪"
+cardCategory = "目标跟踪 · MOT"
+cardDescription = "围绕检测质量、关联稳定性、卡尔曼预测与 ID 生命周期，拆解跟踪算法落板时的关键问题。"
+cardRead = "7 MIN"
+cardTags = ["BYTETRACK", "KALMAN"]
+filterCategories = "tracking"
+cardAccent = "cool"
+showToc = true
 math = true
+[[articleToc]]
+id = "principle"
+label = "核心思想"
+[[articleToc]]
+id = "association"
+label = "两阶段关联"
+[[articleToc]]
+id = "uav"
+label = "无人机场景差异"
+[[articleToc]]
+id = "deploy"
+label = "部署实现"
+[[articleToc]]
+id = "metrics"
+label = "如何评价 ID 稳定性"
+[[articleToc]]
+id = "checklist"
+label = "调参检查清单"
+[search]
+order = 19
+title = "检测 + 跟踪：ByteTrack 类算法部署要点"
+category = "目标跟踪 · MOT"
+description = "检测置信度分流、卡尔曼预测、IoU 关联与 ID 稳定性，以及无人机画面中的工程调参。"
+tags = "ByteTrack MOT 卡尔曼 跟踪"
+date = "2026.12.06"
+read = "7 MIN"
 +++
 
-## 介绍
+ByteTrack 的关键洞察是：低置信度检测框并不总是噪声。被遮挡、运动模糊或处于边缘的目标会短暂掉分，但其中仍包含可用的位置线索。算法先匹配高分框，再用剩余轨迹与低分框做第二次匹配，从而减少漏检引发的轨迹断裂。
 
-跟踪不是给检测框换一个颜色。它依赖检测质量、时间一致性、运动模型、置信度策略和坐标系稳定性。部署时最难的通常不是公式，而是让轨迹 ID 在平台运动、漏检、遮挡和目标交叉中保持合理连续。
+## 核心思想 {#principle}
 
-ByteTrack 的关键洞察是：低置信度检测框并不总是噪声。被遮挡、运动模糊或处于画面边缘的目标会短暂掉分，但其中仍可能包含有效位置线索。算法先匹配高分框，再用剩余轨迹与低分框做第二次关联，从而减少漏检引发的轨迹断裂。
-
-## 问题边界
-
-### 适用场景
-
-- 无人机视频中的在线多目标跟踪，检测器输出逐帧 2D 边界框。
-- 需要稳定 ID、轨迹生命周期和固定频率输出的巡检、跟踪或目标定位任务。
-- 移动相机平台，画面背景存在平移、旋转、缩放和视角变化。
-- 需要在 CPU、Jetson、RK3588 或 Ascend 伴飞机上运行的轻量 MOT 链路。
-- 与 ReID、GMC 或端到端 MOT 对比时，以本文检测器和测试序列为统一基线。
-
-### 运行环境
-
-| 项目 | 本文约定 |
-| --- | --- |
-| 计算平台 | 伴飞机 CPU 或边缘 SoC；不包含 ReID 时通常只占用少量 CPU |
-| 软件基线 | 检测器与跟踪器使用同一视频时间戳；接口以 `frame_id`、`timestamp_ns` 和检测数组为主 |
-| 输入 | 检测框 `[x1, y1, x2, y2, score, class_id]`、图像尺寸、采集时间戳 |
-| 输出 | `[track_id, x1, y1, x2, y2, class_id, state, age]` |
-| 数据 | 按视频序列评测，覆盖遮挡、交叉、快速机动、边缘出入和漏检 |
-| 评价指标 | IDF1、HOTA、MOTA、单目标平均 ID 数、有效轨迹持续时长、处理时延 |
-| 关键约束 | 检测与跟踪时间戳一致；最大轨迹数有上限；移动平台必须评估 GMC |
-| 主要失败模式 | ID 频繁跳变、目标共用一个 ID、遮挡后重建轨迹、静止目标 ID 抖动 |
-
-## 技术方案
-
-ByteTrack 类算法的业务核心是“先预测、再匹配、最后管理轨迹”。检测器提供观测，卡尔曼滤波预测状态，代价矩阵描述轨迹与检测的相似度，轨迹状态机决定何时确认、丢失和删除。
-
-```text
-检测框 detections
-        ↓ 按置信度拆分
-高分集合 high ──────────────┐
-低分集合 low ───────────┐   │
-                        ↓   ↓
-轨迹预测 predict → 第一次关联 high
-                        ↓
-                未匹配轨迹 → 第二次关联 low
-                        ↓
-             命中更新 / 丢失池 / 新建候选
-                        ↓
-                轨迹输出与生命周期管理
+```plain {label="TEXT / TRACK-BY-DETECTION"}
+detections ──→ split by score ──→ high / low
+                                     │      │
+track predictions ───────────────────┘      │
+      │                                     │
+      ├─ first association (high) ──────────┘
+      ├─ second association (low)
+      ├─ unmatched tracks → lost pool
+      └─ unmatched high detections → tentative new tracks
 ```
 
-### 状态与预测
+每条轨迹通常用 8 维状态描述图像空间中的边框：中心点、宽高比、高度及其速度。卡尔曼滤波负责从上一帧状态预测当前帧位置，IoU 或中心距离负责计算预测框与检测框的匹配代价。
 
-每条轨迹通常使用 8 维图像空间状态描述中心点、宽高比、高度及其速度。卡尔曼滤波根据上一帧状态和 `dt` 预测当前帧位置；IoU、中心距离或尺度差构成关联代价。
+相关性高的轨迹不会被立即删除，而是进入 lost 状态，在若干帧内继续预测；超过最大丢失时间后才移除。新轨迹也可能有激活缓冲，以避免单帧误检直接产生稳定 ID。
 
-轨迹被遮挡后不会立即删除，而是进入 `lost` 状态并在若干帧内继续预测；超过最大丢失时间后移除。新轨迹通常需要连续命中确认，避免单帧误检直接产生稳定 ID。
-
-### 两阶段关联
+## 两阶段关联 {#association}
 
 设轨迹预测框为 $B_t$，检测框为 $D_j$。两阶段关联首先计算两者的空间重叠，再构造代价矩阵：
 
 $$
-\mathrm{IoU}(B_t,D_j)=\frac{|B_t\cap D_j|}{|B_t\cup D_j|},
-\qquad
-C_{tj}=1-\mathrm{IoU}(B_t,D_j)
-$$
+        \mathrm{IoU}(B_t,D_j)=\frac{|B_t\cap D_j|}{|B_t\cup D_j|},
+        \qquad
+        C_{tj}=1-\mathrm{IoU}(B_t,D_j)
+        $$
 
 | 符号 | 含义 | 工程影响 |
 | --- | --- | --- |
@@ -84,14 +96,15 @@ $$
 | $D_j$ | 第 $j$ 个检测框 | 检测抖动会直接传入关联 |
 | $C_{tj}$ | 轨迹与检测的关联代价 | 越低表示越可能匹配 |
 | $\mathrm{IoU}$ | 交并比 | 小目标对 1–2 像素误差很敏感 |
+{.data-table .math-symbols}
 
 卡尔曼预测为下一帧提供先验状态，关联和更新都围绕该状态展开：
 
 $$
-\hat{x}_k^-=F\hat{x}_{k-1},
-\qquad
-P_k^-=FP_{k-1}F^{\top}+Q
-$$
+        \hat{x}_k^-=F\hat{x}_{k-1},
+        \qquad
+        P_k^-=FP_{k-1}F^{\top}+Q
+        $$
 
 | 符号 | 含义 | 部署检查 |
 | --- | --- | --- |
@@ -99,94 +112,73 @@ $$
 | $F$ | 状态转移矩阵 | 由帧间隔和运动模型决定 |
 | $P_k^-$ | 先验协方差 | 丢失容忍与抖动水平相关 |
 | $Q$ | 过程噪声协方差 | 平台机动越强，通常需要重新标定 |
+{.data-table .math-symbols}
 
-- 对活跃轨迹执行预测，与高分检测进行第一次匹配。
-- 未匹配轨迹与低分检测进行第二次匹配，挽回遮挡和模糊导致的短暂掉分。
-- 匹配成功的目标更新状态并保留 ID；未匹配轨迹进入丢失池。
-- 只从未匹配的高分检测创建候选轨迹，并经过命中确认。
-- 每帧限制最大检测数、最大轨迹数和输出数量，避免极端场景造成 CPU 抖动。
+1. 过滤低分框，保留高分检测和低分检测两个集合。
+2. 对活跃轨迹做卡尔曼预测，与高分检测进行第一次匹配。
+3. 把未匹配轨迹与低分检测进行第二次匹配，降低遮挡导致的轨迹中断。
+4. 更新匹配成功的状态；未匹配轨迹进入 lost pool。
+5. 只从剩余高分检测中创建候选轨迹，并经过连续命中确认。
 
-### 无人机移动平台处理
+{{< callout label="低分框不等于万能补丁" >}}
+如果检测器本身误检大量背景纹理，低分框会把噪声带入跟踪。先控制误检，再调整跟踪阈值，否则 ID 只会更多、更碎。
+{{< /callout >}}
 
-地面固定相机可以近似使用“上一帧位置 + 图像速度”预测，但无人机自身在运动，尤其是转弯、俯仰和快速平移时，背景变化会破坏这一假设。
+## 无人机场景差异 {#uav}
 
-- **全局运动补偿（GMC）**：用特征点、光流或姿态估计相邻帧背景变换，在关联前补偿轨迹位置。
-- **俯视尺度变化**：目标长宽比和像素尺度变化更剧烈，需要重新评估 IoU 阈值。
-- **小目标抖动**：1 至 2 像素误差就可能造成 IoU 大幅波动，可引入中心距与尺度联合代价。
-- **姿态辅助**：结合 IMU 或飞控姿态做坐标变换，通常比只依赖图像运动更稳。
-- **低帧率累积**：预测误差随间隔增大，需要缩短丢失容忍或提高预测质量。
+地面监控中的相机大多固定，而无人机平台自身在运动。此时“上一帧位置 + 图像速度”假设经常失效，尤其是转弯、俯仰或快速平移。
 
-## 关键配置
+- <strong>全局运动补偿（GMC）：</strong>用特征点或光流估计相邻帧背景变换，在关联前补偿轨迹位置。
+- <strong>视角变化：</strong>俯视时目标长宽比和尺度变化更剧烈，IoU 阈值需要重新评估。
+- <strong>小目标抖动：</strong>1~2 像素误差就可能造成 IoU 大幅波动，可考虑中心距与尺度联合代价。
+- <strong>平台机动：</strong>用 IMU / 飞控姿态辅助坐标变换，比单纯依靠图像运动更稳。
+- <strong>检测频率：</strong>低帧率下预测误差累积，需要缩短丢失容忍或提高预测质量。
 
-| 参数 | 示例值 | 说明 |
-| --- | --- | --- |
-| `high_threshold` | `0.50` | 第一次关联使用的高分检测阈值 |
-| `low_threshold` | `0.10` | 第二次关联的低分检测下限，过低会放大误检 |
-| `match_iou` | `0.30` | 无人机俯视小目标可从较低阈值起步，需按序列验证 |
-| `max_lost` | `30` 帧 | 遮挡容忍时间，按帧率和业务连续性设置 |
-| `confirm_hits` | `3` | 新轨迹确认所需连续命中次数 |
-| `max_tracks` | `256` | 单帧最大轨迹数，防止异常场景造成资源峰值 |
-| `enable_gmc` | `true` | 移动平台建议开启；固定相机可关闭以减少开销 |
-| `enable_reid` | `false` | 轻量部署先关闭，遮挡和交叉严重时再评估收益 |
+## 部署实现 {#deploy}
 
-### 检测与跟踪接口
+边缘部署时应把检测、跟踪和输出频率分开设计。检测可以 15~30 FPS，轨迹预测可以更高频；发布侧只发送状态变化或固定频率摘要。
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `timestamp_ns` | `uint64` | 图像采集时间，不使用推理完成时间 |
-| `frame_size` | `width × height` | 用于边界裁剪和归一化，必须与检测输入一致 |
-| `score` | `float32` | 来自与部署模型一致的置信度语义 |
-| `class_id` | `int32` | 默认按类独立跟踪，避免不同类别共享轨迹 |
-| `det_index` | `int32` | 保留检测索引，便于回看原始推理结果 |
-
-```cpp
-auto detections = detector.infer(frame);
-splitByScore(detections, high, low);
+```cpp {label="CPP / 伪代码：单帧跟踪"}
+auto dets = detector.infer(frame);
+splitByScore(dets, high, low);
 
 for (auto& track : tracks) {
   track.predict(dt);
   track.applyCameraMotion(gmc);
 }
 
-match(tracks, high, match_iou);
-match(unmatchedTracks, low, match_iou);
+match(tracks, high, iouThreshold);
+match(unmatchedTracks, low, iouThreshold);
 
-removeExpiredTracks(max_lost);
-spawnTentativeTracks(unmatchedHigh, confirm_hits);
+removeExpiredTracks(maxTimeLost);
+spawnTentativeTracks(unmatchedHigh);
 ```
 
-## 实施步骤
+- 保证检测与跟踪共用同一时间戳；跨线程时不要用“处理完成时间”代替采集时间。
+- 限制每帧最大轨迹数和候选框数，避免极端场景导致 CPU 抖动。
+- 按类跟踪还是跨类共享轨迹要明确。车辆与行人共用轨迹池通常没有收益。
+- ID 生成、轨迹缓存和发布接口要考虑重启后的可追溯性。
 
-- **步骤一：冻结检测基线**：固定模型、输入分辨率、置信度阈值和 NMS 策略，先让检测结果可重复。
-- **步骤二：建立时间契约**：统一采集时间戳、图像尺寸和检测索引，禁止混用不同线程的完成时间。
-- **步骤三：跑通 SORT 基线**：只使用卡尔曼预测与 IoU 关联，记录 ID 跳变和轨迹断裂片段。
-- **步骤四：启用 ByteTrack 两阶段关联**：分别调高分阈值、低分阈值和 IoU 阈值，记录每项收益。
-- **步骤五：评估移动平台补偿**：在同一条机动序列上对比 GMC 开关、IMU 辅助和纯图像运动模型。
-- **步骤六：按需引入 ReID**：只有在遮挡和交叉仍造成明显 ID 切换时，才评估模型体积与延迟成本。
-- **步骤七：完成边缘长稳测试**：检查 CPU、内存、最大轨迹数和输出频率，确认异常帧和断流策略。
+## 如何评价 ID 稳定性 {#metrics}
 
-## 验证与排障
+离线有标注时可用 MOTA、IDF1、HOTA 等指标；在线部署更需要结合业务定义监控：
 
 | 现象 | 可能原因 | 优先检查 |
 | --- | --- | --- |
-| ID 频繁跳变 | 匹配阈值过严、预测误差大、GMC 不准 | 阈值、dt、背景运动和检测框抖动 |
-| 多个目标共用一个 ID | 匹配过宽、目标交叉、未按类跟踪 | IoU 阈值、类别约束和外观特征 |
-| 遮挡后大量新建 ID | 丢失池过短、低分阶段失效 | `max_lost`、低分阈值和确认策略 |
-| 静止目标 ID 反复变化 | 检测置信度抖动、NMS 不稳定 | 检测后处理、输出频率和轨迹缓冲 |
-| 处理时延突增 | 轨迹数无上限、ReID 批量过大、日志阻塞 | 最大轨迹数、线程模型和资源占用 |
-| 画面位置对但轨迹漂移 | 时间戳错位、坐标未裁剪、相机运动未补偿 | 采集时间、边界裁剪和 GMC 变换 |
+| ID 频繁跳变 | 匹配阈值过严、GMC 不准 | 阈值、背景运动、检测抖动 |
+| 多个目标共用一个 ID | 匹配过宽、目标交叉 | IoU 阈值、类别约束、外观特征 |
+| 遮挡后大量新建 ID | 丢失池过短、低分阶段失效 | max lost、低分阈值、轨迹缓冲 |
+| 静止目标 ID 反复变化 | 检测置信度抖动、NMS 不稳定 | 检测后处理与输入时序 |
+{.data-table}
 
-离线有标注时使用 IDF1、HOTA 和 MOTA；在线部署还应统计“单目标平均 ID 数”和“有效轨迹持续时长”。它们通常比总体 MOTA 更直接地反映业务可用性。
+对于无人机巡检，建议额外统计“单目标平均 ID 数”和“有效轨迹持续时长”。它们比总体 MOTA 更直观地反映业务可用性。
 
-## 结论
+## 调参检查清单 {#checklist}
 
-ByteTrack 的有效性建立在检测质量、时间一致性和轨迹管理之上。低分框是补偿漏检的手段，不是误检问题的捷径；如果检测器持续把背景纹理当成目标，第二次关联只会放大噪声。
-
-无人机场景应把 GMC、姿态辅助和按类跟踪作为独立实验项，通过同序列前后对比判断收益。部署时还要把检测、跟踪和发布频率解耦，并保证所有结果都能追溯到同一采集时间戳。
-
-## 参考
-
-- **ByteTrack GitHub**：https://github.com/ifzhang/ByteTrack
-- **OC-SORT GitHub**：https://github.com/noahcao/OC_SORT
-- **BoT-SORT GitHub**：https://github.com/NirAharon/BoT-SORT
-- **Ultralytics Tracking 文档**：https://docs.ultralytics.com/modes/track/
+- 检测阈值、跟踪阈值与 NMS 策略已分别调优并有记录。
+- 相机运动补偿开启前后做了同序列对比。
+- 时间戳来自采集端，检测与跟踪频率解耦策略明确。
+- 轨迹丢失、激活、移除参数有业务含义，不是随意默认值。
+- 已保存失败片段，覆盖遮挡、交叉、快速机动和边缘出入。
+- 输出坐标能追溯到原图、机体或世界坐标系。
+{.check-list}

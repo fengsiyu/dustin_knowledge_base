@@ -1,0 +1,35 @@
+{{ define "main" }}
+    <section class="article-hero">
+      <div class="shell">
+        <nav class="breadcrumbs" aria-label="面包屑"><a href="{{ "index.html" | relURL }}">首页</a><span>/</span><a href="{{ .Params.crumbURL | relURL }}">{{ .Params.crumbLabel }}</a><span>/</span><span>{{ .Params.crumbCurrent }}</span></nav>
+        <p class="eyebrow">{{ .Params.eyebrow }}</p>
+        <h1>{{ .Params.heroTitle | safeHTML }}</h1>
+        <p class="article-lead">{{ .Params.lead | safeHTML }}</p>
+        <div class="article-meta"><span>{{ .Date.Format "2006.01.02" }}</span><span>{{ .Params.read }}</span>{{ range .Params.heroTags }}<span>{{ . }}</span>{{ end }}</div>
+      </div>
+    </section>
+
+    <section class="article-wrap">
+      <div class="shell article-layout">
+        <article class="article-body" data-math>
+          <details class="mobile-toc">
+            <summary>本文目录 / CONTENTS</summary>
+            <ol>{{ range .Params.articleToc }}<li><a href="#{{ .id }}">{{ .label }}</a></li>{{ end }}</ol>
+          </details>
+
+          {{ .Content }}
+
+          <div class="article-footer">
+            <p><strong>{{ .Params.footerLead }}</strong>{{ .Params.footerNote }}</p>
+            <div>{{ range $index, $tag := .Params.footerTags }}{{ if $index }} {{ end }}<span class="tag">{{ $tag }}</span>{{ end }}</div>
+          </div>
+          <nav class="article-nav" aria-label="文章导航">
+            <a href="{{ .Params.prevURL | relURL }}"><small>{{ .Params.prevKicker }}</small><strong>{{ .Params.prevTitle }}</strong></a>
+            <a href="{{ .Params.nextURL | relURL }}"><small>{{ .Params.nextKicker }}</small><strong>{{ .Params.nextTitle }}</strong></a>
+          </nav>
+        </article>
+
+        <aside class="toc" aria-label="本文目录"><p>CONTENTS</p><ol>{{ range .Params.articleToc }}<li><a href="#{{ .id }}">{{ .label }}</a></li>{{ end }}</ol></aside>
+      </div>
+    </section>
+{{ end }}
